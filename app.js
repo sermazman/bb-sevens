@@ -539,7 +539,7 @@ function snapshotState(){
     infoModalTitle: document.getElementById('infoModalTitle').textContent,
     infoModalText: document.getElementById('infoModalText').textContent,
     forcejearText: document.getElementById('forcejearText').textContent,
-    pendingForcejearChoice, pendingStandFirm, pendingJump, carreraSt, pendingDecision, chaseSt, precipSt, chainSt, kickUsedByTeam, bombSt, bombUsedByTeam, despejeUsedByTeam, passTargetMark, pendingCrujir, atentoSt, protegerSt, throwSt, pendingThrowLand, throwUsedByTeam,
+    pendingForcejearChoice, pendingStandFirm, pendingJump, carreraSt, pendingDecision, chaseSt, precipSt, chainSt, trickSt, multiSt, kickUsedByTeam, bombSt, bombUsedByTeam, despejeUsedByTeam, passTargetMark, pendingCrujir, atentoSt, protegerSt, throwSt, pendingThrowLand, throwUsedByTeam,
     matchEndText: document.getElementById('matchEndText').textContent,
     pendingActionMenuPlayer,
     dejadaWheelActive,
@@ -769,6 +769,8 @@ function applyRemoteState(payload){
   chaseSt = payload.chaseSt || null;
   precipSt = payload.precipSt || null;
   chainSt = payload.chainSt || null;
+  trickSt = payload.trickSt || null;
+  multiSt = payload.multiSt || null;
   bombSt = payload.bombSt || null;
   bombUsedByTeam = payload.bombUsedByTeam || { A:false, B:false };
   despejeUsedByTeam = payload.despejeUsedByTeam || { A:false, B:false };
@@ -3312,6 +3314,11 @@ function renderPitch(){
         if(isValidKickoffBounceCell(r,c)){ highlightable = true; highlightBounce = true; }
       } else if(ballBounceActive){
         if(isValidBounceCell(r,c)){ highlightable = true; highlightBounce = true; }
+      } else if(trickSt && trickSt.stage==='pick'){
+        if(trickCellFree(r,c)){ cell.setAttribute('data-chain','✔'); cell.classList.add('chain-opt'); }
+      } else if(multiSt && multiSt.stage==='pick2'){
+        const mo = occupiedBy(r,c);
+        if(mo && multiOthers(players.find(x=>x.id===multiSt.attackerId), multiSt.firstId).some(x=>x.id===mo.id)){ cell.setAttribute('data-chain','2º'); cell.classList.add('chain-opt'); }
       } else if(chainSt && chainSt.stage==='pick'){
         const ca = chainArrowAt(r,c);
         if(ca){ cell.setAttribute('data-chain', ca); cell.classList.add('chain-opt'); const cpl = players.find(x=>x.id===chainSt.pid); if(cpl && chainSt.used >= (parseInt(cpl.ma,10)||0) && ca!=='⏹ FIN') cell.classList.add('chain-gfi'); }
@@ -3597,6 +3604,7 @@ function handlePitchRightClick(e){
 }
 
 function handleTokenRightClick(id){
+  if((trickSt && trickSt.stage==='pick') || (multiSt && multiSt.stage==='pick2')) return;
   if(chainSt && chainSt.stage==='pick') return;
   if(phase!=='live' || anyModalOpen()) return;
   { const sp = selected!==null ? players.find(x=>x.id===selected) : null;
@@ -3842,6 +3850,9 @@ function getActionMenuOptionsBase(p){
   }
   if(canVomit(p)){
     opts.push({ icon:'🤮', label:'Proyectil de vómito', fn:'actionMenuVomit' });
+  }
+  if(canFire(p)){
+    opts.push({ icon:'🔥', label:'Exhalar fuego', fn:'actionMenuFire' });
   }
   if(canMasticar(p)){
     opts.push({ icon:'🦷', label:'Masticar', fn:'actionMenuMasticar' });
@@ -4162,7 +4173,7 @@ function unstickState(){
   pendingFerocityAttack = null;
   pendingAnimosity = null;
   pendingHailMaryChoice = null;
-  pendingProvocarChoice = null; pendingStandFirm = null; pendingJump = null; carreraSt = null; pendingDecision = null; chaseSt = null; precipUnstick(); bombUnstick(); chainSt = null; jumpWheel = null; passTargetMark = null; pendingCrujir = null; atentoSt = null; protegerSt = null; throwSt = null; pendingThrowLand = null; crujirQueue = []; removePassConfirmMenu(); luchadorUsed = false; luchadorPickMode = false; blockProNote = '';
+  pendingProvocarChoice = null; pendingStandFirm = null; pendingJump = null; carreraSt = null; pendingDecision = null; chaseSt = null; precipUnstick(); bombUnstick(); chainSt = null; trickSt = null; if(multiSt){ const ma_ = players.find(x=>x.id===multiSt.attackerId); if(ma_) ma_.multiBlock = false; } multiSt = null; jumpWheel = null; passTargetMark = null; pendingCrujir = null; atentoSt = null; protegerSt = null; throwSt = null; pendingThrowLand = null; crujirQueue = []; removePassConfirmMenu(); luchadorUsed = false; luchadorPickMode = false; blockProNote = '';
   pendingHeroicTackle = null;
   renderProvocarModal(); renderHeroicTackleModal(); renderStandFirmModal(); renderCrujirModal(); renderAtento(); renderProteger(); renderThrowLand();
   pendingBlitzStabChoice = null;
@@ -4225,6 +4236,8 @@ function endActivation(id){
 }
 
 function cellClicked(r,c){
+  if(trickSt && trickSt.stage==='pick'){ trickPick(r,c); return; }
+  if(multiSt && multiSt.stage==='pick2'){ const mo = occupiedBy(r,c); multiPick(mo ? mo.id : null); return; }
   if(chainSt && chainSt.stage==='pick'){ chainPick(r,c); return; }
   if(carreraSt && carreraSt.stage==='move'){ carreraPick(r,c); return; }
   if(protegerSt){ protegerPick(r,c); return; }
@@ -4345,6 +4358,8 @@ function completeStep(p, r, c, consume){
 }
 
 function tokenClicked(id){
+  if(trickSt && trickSt.stage==='pick'){ return; }
+  if(multiSt && multiSt.stage==='pick2'){ multiPick(id); return; }
   if(chainSt && chainSt.stage==='pick'){ const q = players.find(x=>x.id===id); if(q && q.onPitch) chainPick(q.row, q.col); return; }
   if(throwSt && throwSt.stage==='pick'){
     if(throwSt.candIds.includes(id)){ throwBegin(id); } else { updateStatus('Lanzar compañero: elegid a uno de los compañeros con Humanoide bala resaltados.'); }
@@ -4389,7 +4404,7 @@ function tokenClicked(id){
   }
   if(blitzActivePlayer!==null && isValidBlockTarget(id)){
     const blitzAttacker = players.find(x=>x.id===blitzActivePlayer);
-    if(blitzAttacker && hasVomito(blitzAttacker)){
+    if(blitzAttacker && (hasVomito(blitzAttacker) || hasExhalar(blitzAttacker))){
       openBlitzVomitChoice(blitzAttacker, id);
     } else if(blitzAttacker && hasBocaMonstruosa(blitzAttacker)){
       openBlitzMastChoice(id);
@@ -4408,7 +4423,8 @@ function tokenClicked(id){
     return;
   }
   if(isValidVomitTarget(id)){
-    startVomitOn(players.find(x=>x.id===selected), players.find(x=>x.id===id));
+    if(declaredAction==='fuego') startFireOn(players.find(x=>x.id===selected), players.find(x=>x.id===id));
+    else startVomitOn(players.find(x=>x.id===selected), players.find(x=>x.id===id));
     return;
   }
   if(isValidMasticarTarget(id)){
@@ -4693,6 +4709,12 @@ function chooseBlockTarget(defenderId){
 
   const isBlitz = (blitzActivePlayer === attacker.id);
   if(isBlitz){ blitzActivePlayer = null; }
+  if(!isBlitz && !multiSt && !attacker.multiBlock && hasPlacajeMultiple(attacker) && multiOthers(attacker, defender.id).length){
+    openDecision({ id:'multiAsk', team:attacker.team, title:'🤼 PLACAJE MÚLTIPLE',
+      text: attacker.name + ' puede hacer hasta dos Placajes contra rivales distintos que Marque (FU -2 en ambos, sin movimiento de impulso). ¿Hace un segundo Placaje?',
+      options:[{ key:'yes', label:'Sí, elegir segundo blanco', primary:true }, { key:'no', label:'No, Placaje normal' }], cancelKey:'no', data:{ attackerId:attacker.id, firstId:defender.id } });
+    return;
+  }
   executeBlockHit(attacker, defender, isBlitz);
 }
 
@@ -4799,6 +4821,7 @@ function computeBlockDiceInfo(attacker, defender, isBlitz){
   if(isBlitz && playerHasSkill(attacker, 'cuernos', 'horns')){
     baseAtk += 1;
   }
+  if(attacker.multiBlock){ baseAtk -= 2; }   // Placaje múltiple: FU -2
   const baseDef = parseInt(defender.st, 10) || 0;
 
   let agallasNote = '';
@@ -4831,6 +4854,7 @@ function computeBlockDiceInfo(attacker, defender, isBlitz){
 }
 
 function proceedToBlockDice(attacker, defender, isBlitzHit){
+  if(trickOffer('block', attacker, defender, isBlitzHit)) return;
   if(precipOffer(attacker, defender, isBlitzHit)) return;
   activeBlock = { attackerId: attacker.id, defenderId: defender.id, isBlitz: !!isBlitzHit };
   blockDiceRolled = false; blockChoiceReleased = false;
@@ -5697,6 +5721,11 @@ function resolvePush(r,c){
       resolveFollowUp(true);
       return;
     }
+    if(attacker.multiBlock){
+      log('🤼 Placaje múltiple: ' + attacker.name + ' no hace movimiento de impulso.');
+      resolveFollowUp(false);
+      return;
+    }
     if(chainSt && chainSt.pid===attacker.id){
       log('⛓️ Bola con cadena: ' + attacker.name + ' avanza automáticamente a la casilla que deja libre ' + originalPlayer.name + '.');
       resolveFollowUp(true);
@@ -6090,6 +6119,7 @@ function startRefereeArgument(fouler){
 let pendingApunalarContext = null; // { attackerId, targetId }
 
 function startApunalarOn(attacker, target){
+  if(trickOffer('stab', attacker, target, false)) return;
   carreraArm(attacker);
   attacker.activated = true;
   selected = null;
@@ -6137,7 +6167,7 @@ function canVomit(p){
     Math.max(Math.abs(p2.row-p.row), Math.abs(p2.col-p.col))===1);
 }
 function isValidVomitTarget(targetId){
-  if(declaredAction!=='vomito' || selected===null) return false;
+  if((declaredAction!=='vomito' && declaredAction!=='fuego') || selected===null) return false;
   const a = players.find(x=>x.id===selected), t = players.find(x=>x.id===targetId);
   if(!a || !t) return false;
   return t.onPitch && t.team!==a.team && t.condition==='standing' && Math.max(Math.abs(t.row-a.row), Math.abs(t.col-a.col))===1;
@@ -6152,6 +6182,7 @@ function actionMenuVomit(){
   renderPitch(); renderSelInfo(); broadcastState();
 }
 function startVomitOn(attacker, target){
+  if(trickOffer('vomit', attacker, target, false)) return;
   carreraArm(attacker);
   attacker.activated = true; selected = null; declaredAction = null; blitzActivePlayer = null; blockTargeting = null;
   if(!asqueroso(attacker, target)) return;
@@ -6169,7 +6200,9 @@ function executeVomitHit(attacker, defender, isBlitz){
   startVomitOn(attacker, defender);
 }
 function openBlitzVomitChoice(attacker, defenderId){
-  const opts = [{ key:'placaje', label:'⚔️ Placaje' }, { key:'vomito', label:'🤮 Proyectil de vómito', primary:true }];
+  const opts = [{ key:'placaje', label:'⚔️ Placaje' }];
+  if(hasVomito(attacker)) opts.push({ key:'vomito', label:'🤮 Proyectil de vómito', primary:true });
+  if(hasExhalar(attacker)) opts.push({ key:'fuego', label:'🔥 Exhalar fuego', primary:true });
   if(playerHasSkill(attacker, 'apuñalar', 'stab')) opts.push({ key:'apunalar', label:'🔪 Apuñalar' });
   if(hasBocaMonstruosa(attacker)) opts.push({ key:'masticar', label:'🦷 Masticar' });
   opts.push({ key:'cancel', label:'Cancelar' });
@@ -6182,6 +6215,7 @@ function vomitBlitzChosen(data, key){
   blitzActivePlayer = null;
   if(key==='apunalar'){ executeApunalarHit(at, df, true); return; }
   if(key==='masticar'){ if(!asqueroso(at, df)) return; executeMasticarHit(at, df, true); return; }
+  if(key==='fuego'){ executeFireHit(at, df, true); return; }
   executeVomitHit(at, df, true);
 }
 function isValidMasticarTarget(targetId){
@@ -6200,6 +6234,7 @@ function actionMenuMasticar(){
   renderPitch(); renderSelInfo(); broadcastState();
 }
 function startMasticarOn(attacker, target){
+  if(trickOffer('mast', attacker, target, false)) return;
   attacker.activated = true; selected = null; declaredAction = null; blitzActivePlayer = null; blockTargeting = null;
   if(!asqueroso(attacker, target)) return;
   const d = rollDieN(6);
@@ -6703,6 +6738,9 @@ function decisionChoose(key){
 function handleDecision(d, key){
   switch(d.id){
     case 'chaseAsk':   return chaseAnswer(d, key);
+    case 'trickAsk':   return trickAnswer(d, key);
+    case 'multiAsk':   return multiAnswer(d, key);
+    case 'saboAsk':    return saboAnswer(d, key);
     case 'planeoAsk':  return planeoAnswer(d, key);
     case 'planeoSide': return planeoSide(d.data, key);
     case 'vomitBlitz': return vomitBlitzChosen(d.data, key);
@@ -6920,7 +6958,7 @@ function precipOffer(attacker, defender, isBlitz){
   return true;
 }
 function precipResumeBlock(att, def, isBlitz){
-  precipSkipOnce = true;
+  precipSkipOnce = true; trickSkipOnce = true;
   proceedToBlockDice(att, def, isBlitz);
   precipSkipOnce = false;
 }
@@ -7304,6 +7342,247 @@ setInterval(()=>{
     bombExplode(ball.row, ball.col);
   }catch(e){ console.error(e); }
 }, 350);
+
+// =====================================================================
+// EMBUSTERO · EXHALAR FUEGO · PLACAJE MÚLTIPLE · SABOTEADOR
+// =====================================================================
+let trickSt = null;   // { attackerId, defenderId, kind, isBlitz, team, stage:'pick'|'pickup', pickup, quiet }
+let trickSkipOnce = false;
+let multiSt = null;   // { attackerId, firstId, secondId, team, stage:'pick2'|'run1'|'run2'|'done', turnover, quiet }
+function hasEmbustero(p){ return !!p && playerHasSkill(p, 'embustero', 'trickster'); }
+function hasExhalar(p){ return !!p && playerHasSkill(p, 'exhalar fuego', 'breathe fire'); }
+function hasPlacajeMultiple(p){ return !!p && playerHasSkill(p, 'placaje múltiple', 'placaje multiple', 'multiple block'); }
+function hasSaboteador(p){ return !!p && playerHasSkill(p, 'saboteador', 'saboteur'); }
+function adjacentStandingRivals(p){
+  return players.filter(o=>o.onPitch && o.row!==null && o.team!==p.team && o.condition==='standing' && Math.max(Math.abs(o.row-p.row), Math.abs(o.col-p.col))===1);
+}
+
+// ---- Embustero ----
+function trickFreeCells(att){
+  const out = [];
+  for(let dr=-1; dr<=1; dr++) for(let dc=-1; dc<=1; dc++){
+    if(!dr && !dc) continue;
+    const r = att.row+dr, c = att.col+dc;
+    if(r<0||r>=ROWS||c<0||c>=COLS) continue;
+    if(occupiedBy(r,c)) continue;
+    out.push([r,c]);
+  }
+  return out;
+}
+function trickCellFree(r,c){
+  if(!trickSt || trickSt.stage!=='pick') return false;
+  const a = players.find(x=>x.id===trickSt.attackerId); if(!a) return false;
+  return trickFreeCells(a).some(q=>q[0]===r && q[1]===c);
+}
+function trickOffer(kind, attacker, defender, isBlitz){
+  if(trickSkipOnce){ trickSkipOnce = false; return false; }
+  if(trickSt || !attacker || !defender || !hasEmbustero(defender) || defender.condition!=='standing' || !defender.onPitch) return false;
+  if(chainSt && chainSt.pid===attacker.id) return false;   // el Placaje de Bola con cadena no se puede esquivar
+  if(!trickFreeCells(attacker).length) return false;
+  openDecision({ id:'trickAsk', team:defender.team, title:'🎭 EMBUSTERO',
+    text: attacker.name + ' va a ' + ({block:'placar', stab:'apuñalar', mast:'masticar', vomit:'vomitar sobre', fire:'exhalar fuego sobre'}[kind] || 'actuar contra') + ' a ' + defender.name + '. ¿Usa EMBUSTERO para recolocarse en otra casilla libre adyacente al atacante antes de que se tiren los dados?',
+    options:[{ key:'yes', label:'Sí, recolocarse', primary:true }, { key:'no', label:'No' }], cancelKey:'no',
+    data:{ kind, attackerId:attacker.id, defenderId:defender.id, isBlitz:!!isBlitz } });
+  return true;
+}
+function trickResume(data){
+  const att = players.find(x=>x.id===data.attackerId), def = players.find(x=>x.id===data.defenderId);
+  if(!att || !def || !att.onPitch || !def.onPitch || def.condition!=='standing') { broadcastState(); return; }
+  trickSkipOnce = true;
+  if(data.kind==='block') proceedToBlockDice(att, def, data.isBlitz);
+  else if(data.kind==='stab') startApunalarOn(att, def);
+  else if(data.kind==='mast') startMasticarOn(att, def);
+  else if(data.kind==='vomit') startVomitOn(att, def);
+  else if(data.kind==='fire') startFireOn(att, def);
+  trickSkipOnce = false;
+}
+function trickAnswer(d, key){
+  if(key!=='yes'){ trickResume(d.data); return; }
+  trickSt = { attackerId:d.data.attackerId, defenderId:d.data.defenderId, kind:d.data.kind, isBlitz:d.data.isBlitz, team:d.team, stage:'pick', pickup:false, quiet:0 };
+  const def = players.find(x=>x.id===d.data.defenderId);
+  log('🎭 EMBUSTERO: ' + (def ? def.name : '?') + ' va a recolocarse. Elegid la casilla libre adyacente al atacante.');
+  updateStatus('🎭 Embustero: elegid una casilla libre (✔) adyacente al atacante.');
+  renderPitch(); broadcastState();
+}
+function trickPick(r,c){
+  const st = trickSt; if(!st || st.stage!=='pick') return;
+  if(!isCarreraActor(st.team)) return;
+  if(!trickCellFree(r,c)){ updateStatus('🎭 Embustero: pulsa una casilla marcada con ✔.'); return; }
+  const def = players.find(x=>x.id===st.defenderId); if(!def) return;
+  const wasCarrier = ball.carrierId===def.id;
+  def.row = r; def.col = c;
+  if(wasCarrier){ ball.row = r; ball.col = c; }
+  log('🎭 EMBUSTERO: ' + def.name + ' reaparece en la casilla (fila ' + (r+1) + ', col ' + (c+1) + ') junto al atacante.');
+  renderPitch(); renderRosters(); renderSelInfo();
+  if(ball.carrierId===null && ball.row===r && ball.col===c){
+    st.stage = 'pickup'; st.pickup = true; st.quiet = 0;
+    log('🏈 ' + def.name + ' cae sobre la casilla del balón: puede intentar recogerlo antes de que se tire ningún dado.');
+    broadcastState();
+    openCatchModal(def, false, true);
+    return;
+  }
+  const data = { kind:st.kind, attackerId:st.attackerId, defenderId:st.defenderId, isBlitz:st.isBlitz };
+  trickSt = null; broadcastState();
+  trickResume(data);
+}
+setInterval(()=>{
+  try{
+    const st = trickSt; if(!st || st.stage!=='pickup' || !isCarreraActor(st.team)) return;
+    if(!carreraQuiet() || pendingDecision || ballInFlight || pendingBallDrop){ st.quiet = 0; return; }
+    if(++st.quiet < 2) return;
+    const data = { kind:st.kind, attackerId:st.attackerId, defenderId:st.defenderId, isBlitz:st.isBlitz };
+    trickSt = null; broadcastState();
+    trickResume(data);
+  }catch(e){ console.error(e); }
+}, 350);
+
+// ---- Exhalar fuego ----
+function canFire(p){ return hasExhalar(p) && adjacentStandingRivals(p).length>0; }
+function actionMenuFire(){
+  const id = pendingActionMenuPlayer;
+  closeActionMenu();
+  const p = players.find(x=>x.id===id);
+  if(!p) return;
+  selected = id; declaredAction = 'fuego';
+  updateStatus(p.name + ' declara Exhalar fuego — elegid al rival En pie al que Marca.');
+  renderPitch(); renderSelInfo(); broadcastState();
+}
+function executeFireHit(attacker, defender, isBlitz){
+  if(isBlitz && (attacker.remainingMove ?? attacker.ma) >= 1){ attacker.remainingMove -= 1; renderRosters(); renderSelInfo(); broadcastState(); }
+  startFireOn(attacker, defender);
+}
+function startFireOn(attacker, target){
+  if(trickOffer('fire', attacker, target, false)) return;
+  carreraArm(attacker);
+  attacker.activated = true; selected = null; declaredAction = null; blitzActivePlayer = null; blockTargeting = null;
+  if(!asqueroso(attacker, target)) return;
+  const d = rollDieN(6);
+  const mod = (parseInt(target.st,10)||0) >= 5 ? -1 : 0;
+  const v = d + mod;
+  log('🔥 EXHALAR FUEGO: ' + attacker.name + ' contra ' + target.name + ': 1D6 = ' + d + (mod ? ' (-1 por FU 5+) = ' + v : '') + '.');
+  renderRosters(); renderPitch(); renderSelInfo();
+  if(d===1 || (v<=1 && d!==6)){
+    log('🔥 ¡Se le va de las manos! ' + attacker.name + ' es Derribado (tirada de Armadura) y es cambio de turno.');
+    attacker.condition = 'tumbado'; attacker.rooted = false;
+    queueBallDropIfCarrier(attacker.id, attacker.row, attacker.col);
+    markTurnover('Exhalar fuego: ' + attacker.name + ' es derribado');
+    renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+    openArmorModal(attacker);
+    return;
+  }
+  if(d===6){
+    log('🔥 ¡6 natural! ' + target.name + ' es Derribado y se tira Armadura contra él.');
+    target.condition = 'tumbado'; target.rooted = false;
+    queueBallDropIfCarrier(target.id, target.row, target.col);
+    renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+    openArmorModal(target);
+    return;
+  }
+  if(v>=4){
+    log('🔥 ' + target.name + ' es colocado Tumbado boca arriba (sin tirada de Armadura).');
+    target.condition = 'tumbado'; target.rooted = false;
+    queueBallDropIfCarrier(target.id, target.row, target.col);
+    renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+    if(pendingBallDrop){ closeArmorModal(); }
+    return;
+  }
+  log('🔥 No ocurre nada.');
+  broadcastState();
+}
+
+// ---- Placaje múltiple ----
+function multiOthers(attacker, firstId){
+  if(!attacker) return [];
+  return adjacentStandingRivals(attacker).filter(o=>o.id!==firstId);
+}
+function multiAnswer(d, key){
+  const att = players.find(x=>x.id===d.data.attackerId), first = players.find(x=>x.id===d.data.firstId);
+  if(!att || !first) return;
+  if(key!=='yes'){ executeBlockHit(att, first, false); return; }
+  multiSt = { attackerId:att.id, firstId:first.id, secondId:null, team:att.team, stage:'pick2', turnover:false, quiet:0 };
+  log('🤼 PLACAJE MÚLTIPLE: ' + att.name + ' elige un segundo blanco (casilla marcada con 2º). Pulsa al propio atacante para hacer un solo Placaje.');
+  updateStatus('🤼 Placaje múltiple: elegid el segundo rival (2º).');
+  renderPitch(); broadcastState();
+}
+function multiPick(id){
+  const st = multiSt; if(!st || st.stage!=='pick2') return;
+  if(!isCarreraActor(st.team)) return;
+  const att = players.find(x=>x.id===st.attackerId), first = players.find(x=>x.id===st.firstId);
+  if(!att || !first){ multiSt = null; broadcastState(); return; }
+  if(id===null || id===att.id || id===first.id){
+    multiSt = null; log('🤼 Placaje múltiple cancelado: un solo Placaje.');
+    renderPitch(); broadcastState();
+    executeBlockHit(att, first, false);
+    return;
+  }
+  if(!multiOthers(att, first.id).some(x=>x.id===id)){ updateStatus('🤼 Elige un rival En pie adyacente marcado con 2º.'); return; }
+  st.secondId = id; st.stage = 'run1'; st.quiet = 0;
+  att.multiBlock = true;
+  const sec = players.find(x=>x.id===id);
+  log('🤼 PLACAJE MÚLTIPLE: ' + att.name + ' (FU -2) placa a ' + first.name + ' y a ' + (sec ? sec.name : '?') + ' (sin movimiento de impulso).');
+  renderPitch(); renderSelInfo(); broadcastState();
+  executeBlockHit(att, first, false);
+}
+setInterval(()=>{
+  try{
+    const st = multiSt; if(!st || (st.stage!=='run1' && st.stage!=='run2') || !isCarreraActor(st.team)) return;
+    const att = players.find(x=>x.id===st.attackerId);
+    const ov = document.getElementById('turnoverOverlay');
+    if(!carreraQuiet() || activeBlock || pendingDecision || (ov && ov.classList.contains('show')) || pendingBallDrop || chainSt){ st.quiet = 0; return; }
+    if(++st.quiet < 3) return;
+    st.quiet = 0;
+    if(st.stage==='run1'){
+      st.stage = 'run2';
+      const sec = players.find(x=>x.id===st.secondId);
+      if(att && att.onPitch && att.condition==='standing' && sec && sec.onPitch && sec.condition==='standing' && Math.max(Math.abs(sec.row-att.row), Math.abs(sec.col-att.col))===1){
+        log('🤼 Segundo Placaje de ' + att.name + ' contra ' + sec.name + '.');
+        broadcastState();
+        proceedToBlockDice(att, sec, false);
+      } else {
+        log('🤼 El segundo Placaje ya no puede realizarse (alguno de los dos no está en pie o adyacente).');
+      }
+      return;
+    }
+    const t = st.turnover;
+    st.stage = 'done'; multiSt = null;
+    if(att) att.multiBlock = false;
+    renderPitch(); renderRosters(); renderSelInfo(); broadcastState();
+    if(t){ log('🤼 Terminados los dos Placajes: cambio de turno.'); autoTurnoverThenEndTurn(); }
+  }catch(e){ console.error(e); }
+}, 350);
+
+// ---- Saboteador ----
+function saboteurOffer(p){
+  if(!p || p.sabotAsked || !hasSaboteador(p)) return false;
+  const aid = golpeMortiferoMap[p.id]; const att = aid ? players.find(x=>x.id===aid) : null;
+  if(!att || att.team===p.team || !att.onPitch) return false;
+  if(pendingFoulContext && pendingFoulContext.targetId===p.id) return false;
+  if(pendingApunalarContext && pendingApunalarContext.targetId===p.id) return false;
+  p.sabotAsked = true;
+  openDecision({ id:'saboAsk', team:p.team, title:'💣 SABOTEADOR',
+    text: p.name + ' ha sido Derribado por el Placaje de ' + att.name + '. Antes de la tirada de Armadura puede tirar 1D6: con 4+ su arma saboteada explota y ' + att.name + ' también es Derribado, pero ' + p.name + ' queda Inconsciente (sin tirada de Armadura). ¿Tira?',
+    options:[{ key:'yes', label:'Sí, tirar 1D6', primary:true }, { key:'no', label:'No' }], cancelKey:'no', data:{ pid:p.id, aid:att.id } });
+  return true;
+}
+function saboAnswer(d, key){
+  const p = players.find(x=>x.id===d.data.pid), att = players.find(x=>x.id===d.data.aid);
+  if(!p) return;
+  if(key!=='yes'){ openArmorModal(p); return; }
+  const r = rollDieN(6);
+  if(r<4 || !att || !att.onPitch){
+    log('💣 SABOTEADOR: ' + p.name + ' tira 1D6 = ' + r + ' → no ocurre nada; tirada de Armadura normal.');
+    openArmorModal(p); return;
+  }
+  log('💣 SABOTEADOR: ' + p.name + ' tira 1D6 = ' + r + ' → ¡EXPLOTA el arma saboteada! ' + att.name + ' es Derribado y ' + p.name + ' queda Inconsciente (sin tirada de Armadura).');
+  delete golpeMortiferoMap[p.id]; p.sabotAsked = false;
+  applyInjuryOutcome(p, 'ko');
+  const wasCarrier = ball.carrierId===att.id;
+  att.condition = 'tumbado'; att.rooted = false;
+  queueBallDropIfCarrier(att.id, att.row, att.col);
+  if(wasCarrier) markTurnover('el saboteador hace explotar a ' + att.name + ' con el balón');
+  renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+  openArmorModal(att);
+}
 
 // ===== LANZAR COMPAÑERO =====
 let throwTeamWheelActive = false;
@@ -10186,6 +10465,7 @@ function openArmorModal(p){
     log('🏈 ' + p.name + ' cae sobre la casilla del balón: el balón rebotará.');
   }
   crowdPushMode = false;
+  if(saboteurOffer(p)) return;
   if(hasChain(p) && !(pendingFoulContext && pendingFoulContext.targetId===p.id) && !(pendingApunalarContext && pendingApunalarContext.targetId===p.id)){ openChainInjury(p); return; }
   document.getElementById('armorText').textContent = `Tirando armadura a ${p.name} con AV ${p.av ?? '(sin dato)'}.`;
   const garrasAttackerId0 = golpeMortiferoMap[p.id];
@@ -10599,7 +10879,7 @@ function closeArmorModal(){
   document.getElementById('regenRow').style.display = 'none';
   armorForPlayer = null;
   golpeMortiferoUsedOnArmor = false;
-  if(resolvedPlayerId!==null){ delete golpeMortiferoMap[resolvedPlayerId]; players.forEach(x=>{ if(x.vueloLetalFor===resolvedPlayerId) x.vueloLetalFor = null; }); }
+  if(resolvedPlayerId!==null){ { const sp = players.find(x=>x.id===resolvedPlayerId); if(sp) sp.sabotAsked = false; } delete golpeMortiferoMap[resolvedPlayerId]; players.forEach(x=>{ if(x.vueloLetalFor===resolvedPlayerId) x.vueloLetalFor = null; }); }
   llaveDeBrazoUsedOnArmor = false;
   if(resolvedPlayerId!==null) delete llaveDeBrazoMap[resolvedPlayerId];
   if(resolvedPlayerId!==null) delete armorBonusMap[resolvedPlayerId];
@@ -10858,6 +11138,8 @@ function hideTurnoverOverlay(){
 }
 
 function autoTurnoverThenEndTurn(){
+  if(multiSt && multiSt.stage!=='done'){ multiSt.turnover = true; turnoverReason = ''; log('🤼 Placaje múltiple: el cambio de turno se aplicará cuando terminen los dos Placajes.'); return; }
+  if(trickSt && trickSt.pickup){ turnoverReason = ''; return; }
   if(bombSt){ turnoverReason = ''; return; }   // la bomba gestiona su propio cambio de turno al explotar
   if(precipSt){ log('🏈 PASE PRECIPITADO: el pase no puede provocar cambio de turno.'); turnoverReason = ''; return; }
   if(atentoSt && atentoSt.stage==='move'){ log('👀 ATENTO AL BALÓN: el jugador cae — su movimiento termina de inmediato (sin cambio de turno).'); atentoEndMove(true); return; }
@@ -11653,7 +11935,7 @@ try{ applyBoardView(); setSwitch('wfSw', weatherFieldAuto); updateTackleZonesBut
     ids.forEach(id=>{ const el = document.getElementById(id); if(el){ upd(el); mo.observe(el, { childList:true, characterData:true, subtree:true }); } });
   }catch(e){}
 })();
-window.APP_JS_VERSION = 'A_V97'; // ← sube este número cada vez que edites app.js
+window.APP_JS_VERSION = 'A_V98'; // ← sube este número cada vez que edites app.js
 
 (function showVersionBadge(){
   const wVersion = document.documentElement.dataset.wVersion || 'W_?';

@@ -252,3 +252,22 @@ PLANEAR
 Si este jugador es lanzado mediante la acción de Lanzar compañero, puede elegir no escorarse como es habitual antes de aterrizar.
 En tal caso, coloca la plantilla de devolución sobre este jugador, encarada hacia cualquier zona de anotación o línea de banda. Tira 1D6 para determinar en qué dirección se moverá, y luego un segundo 1D6 para determinar cuántas casillas planeará en esa dirección.
 Además, si este jugador decide no escorarse como es habitual, puede repetir el chequeo de Agilidad para intentar aterrizar.
+
+DESDE AQUI IMPLEMENTADAS 30-11-2026
+EMBUSTERO
+Cuando un jugador rival intente realizar una acción de Placaje contra este jugador, o una acción especial que tome directamente como blanco a este jugador (excepto una acción de Placaje causada por la acción especial Bola con cadena), este jugador puede usar este rasgo (saldra modal para que el jugador elija, recuerda que si están conectados el otro debe esperar).
+Antes de determinar cuántos dados se tiran, o sea antes del modal de placaje, este jugador puede ser retirado del campo y recolocado en cualquier otra casilla desocupada y adyacente al jugador rival que realiza la acción. Luego, la acción tiene lugar de manera normal. Si este jugador es el portador del balón y se coloca en la zona de anotación del rival, la acción de Placaje debe resolverse por completo antes de que pueda anotar un touchdown.
+Si este jugador usa este rasgo para recolocarse en la casilla del balón, puede intentar recogerlo antes de que se tire ningún dado.
+
+EXHALAR FUEGO
+Cuando este jugador es activado, puede declarar una acción especial de Exhalar fuego; no hay límite al número de jugadores que pueden declarar esta acción especial cada turno. Cuando un jugador realiza esta acción especial, puede elegir un jugador rival En pie al que esté marcando y tirar 1D6, aplicando un modificador de -1 si el blanco tiene una FU de 5 o más.
+Con un 1, este jugador es inmediatamente Derribado (y se tiran contra el armadura a parte de que habria cambio de turno). Con 2-3, no ocurre nada. Con 4+, el jugador rival es inmediatamente colocado Tumbado boca arriba sin tirada de armadura. Si la tirada es un 6 natural, en lugar de eso el jugador rival es Derribado y se lanza tirada de armadura contra el. Tras resolver la acción especial de Exhalar fuego, la activación de este jugador termina de inmediato.
+Este jugador puede usar la acción especial de Exhalar fuego para reemplazar la acción de Placaje que forma parte de una acción de Penetración, pero su activación finalizará igualmente tras resolver dicha acción especial.
+
+PLACAJE MULTIPLE
+Cuando este jugador declara una acción de Placaje, puede efectuar hasta dos acciones de Placaje, cada una tomando como blanco а un jugador rival distinto al que esté Marcando. Al hacer esto, el atributo Fuerza de este jugador se reduce en 2 durante esas acciones de Placaje. Ambas acciones de Placaje son simultáneas, aunque se tira por separado para evitar confusiones. Eso significa ambas se resuelven por completo, aunque alguna de las dos provoque un cambio de turno. Este jugador no puede hacer movimientos de impulso en ninguna de esas acciones de Placaje.
+Un jugador con esta habilidad no puede tener la habilidad Furia.
+
+SABOTEADOR
+Cuando este jugador es Derribado debido a la acción de Placaje de un jugador rival, antes de hacer la tirada de Armadura, puede tirar 1D6. Con 1-3, no ocurre nada y la tirada de Armadura se hace de manera normal. Con 4+, el arma saboteada de este jugador explota y el jugador rival es Derribado también, aunque esto no provocará un cambio de turno a menos que ese jugador rival fuera el portador del balón. Si el arma saboteada de este jugador explota, este jugador queda automáticamente Inconsciente y no se hace tirada de Armadura contra él.
+Un jugador que no tenga el rasgo Arma secreta no puede tener esta habilidad.

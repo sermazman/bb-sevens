@@ -153,7 +153,8 @@
         "Esquivar",
         "Humanoide bala",
         "Escurridizo",
-        "Goblin - Linea"
+        "Goblin - Linea",
+        "Piernas muy largas"
       ]
     },
     {
@@ -298,8 +299,8 @@
         "num": 3,
         "price": 85000,
         "progression": {
-          "sppTotal": 6,
-          "sppUnspent": 6,
+          "sppTotal": 8,
+          "sppUnspent": 8,
           "improvements": []
         },
         "statistics": {
@@ -309,7 +310,7 @@
           "deflections": 0,
           "interceptions": 0,
           "lightInjuries": 0,
-          "seriousInjuries": 0,
+          "seriousInjuries": 1,
           "deaths": 0,
           "mvp": 0
         },
@@ -320,8 +321,8 @@
         "num": 4,
         "price": 40000,
         "progression": {
-          "sppTotal": 0,
-          "sppUnspent": 0,
+          "sppTotal": 2,
+          "sppUnspent": 2,
           "improvements": [
             {
               "matchId": "T6-J01",
@@ -340,7 +341,7 @@
           "touchdowns": 0,
           "deflections": 0,
           "interceptions": 0,
-          "lightInjuries": 0,
+          "lightInjuries": 1,
           "seriousInjuries": 0,
           "deaths": 0,
           "mvp": 0
@@ -396,9 +397,19 @@
         "num": 7,
         "price": 40000,
         "progression": {
-          "sppTotal": 0,
-          "sppUnspent": 0,
-          "improvements": []
+          "sppTotal": 4,
+          "sppUnspent": 4,
+          "improvements": [
+            {
+              "matchId": "T6-J02",
+              "order": 1,
+              "category": "primary",
+              "selection": "chosen",
+              "skill": "Piernas muy largas",
+              "sppCost": 0,
+              "valueExtra": 10000
+            }
+          ]
         },
         "statistics": {
           "sprints": 0,
@@ -409,7 +420,7 @@
           "lightInjuries": 0,
           "seriousInjuries": 0,
           "deaths": 0,
-          "mvp": 0
+          "mvp": 1
         },
         "injuries": [],
         "status": "active"
@@ -551,6 +562,98 @@
         ],
         "notes": "",
         "registeredAt": "2026-11-18T11:51:37.642Z"
+      },
+      {
+        "id": "T6-J02",
+        "round": 2,
+        "homeAway": "away",
+        "opponent": {
+          "teamId": "euskeras_orc_team",
+          "teamName": "EUSKERAS ORC TEAM",
+          "race": "Orcs"
+        },
+        "result": {
+          "teamScore": 0,
+          "opponentScore": 0,
+          "outcome": "draw"
+        },
+        "statistics": {
+          "lightInjuriesFor": 1,
+          "lightInjuriesAgainst": 0,
+          "seriousInjuriesFor": 1,
+          "seriousInjuriesAgainst": 0,
+          "deathsFor": 0,
+          "deathsAgainst": 0,
+          "sentOffFor": 0,
+          "sentOffAgainst": 0,
+          "skullsFor": 1,
+          "skullsAgainst": 0,
+          "onesFor": 2,
+          "onesAgainst": 1
+        },
+        "dedicatedFansGained": 0,
+        "treasurySpent": 0,
+        "earnings": 35000,
+        "leaguePoints": 0,
+        "playerEvents": [
+          {
+            "num": 3,
+            "name": "RAKAROT",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 1,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 2
+          },
+          {
+            "num": 4,
+            "name": "EL BATU",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 1,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 2
+          },
+          {
+            "num": 7,
+            "name": "ALIEN",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 1,
+            "injurySuffered": "none",
+            "sppEarned": 4,
+            "improvements": [
+              {
+                "order": 1,
+                "category": "primary",
+                "selection": "chosen",
+                "skill": "Piernas muy largas",
+                "sppCost": 0,
+                "valueExtra": 10000
+              }
+            ]
+          }
+        ],
+        "notes": "Duro partido, muy controlado por ambas partes. Unos Orcos muy duros con sus dos Goblins aguantaron bien a un equipo ágil y potente como Underworld con su Rata Ogro de FU5",
+        "registeredAt": "2026-12-01T07:14:44.823Z"
       }
     ],
     "retiredPlayers": [],

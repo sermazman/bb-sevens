@@ -271,3 +271,24 @@ Un jugador con esta habilidad no puede tener la habilidad Furia.
 SABOTEADOR
 Cuando este jugador es Derribado debido a la acción de Placaje de un jugador rival, antes de hacer la tirada de Armadura, puede tirar 1D6. Con 1-3, no ocurre nada y la tirada de Armadura se hace de manera normal. Con 4+, el arma saboteada de este jugador explota y el jugador rival es Derribado también, aunque esto no provocará un cambio de turno a menos que ese jugador rival fuera el portador del balón. Si el arma saboteada de este jugador explota, este jugador queda automáticamente Inconsciente y no se hace tirada de Armadura contra él.
 Un jugador que no tenga el rasgo Arma secreta no puede tener esta habilidad.
+
+DESDE AQUI IMPLEMENTADAS 01-12-2026
+MIRADA HIPNOTICA
+Cuando este jugador es activado, puede declarar una acción especial de Mirada hipnótica. No hay límite al número de jugadores que pueden declarar esta acción especial cada turno. 
+Cuando un jugador declara una acción especial de Mirada hipnótica, puede realizar antes una acción de Movimiento, pero no podrá seguir moviéndose tras intentar la acción especial de Mirada hipnótica.
+Cuando este jugador realiza la acción especial de Mirada hipnótica, elige a un jugador rival En pie y adyacente a él, y tira 1D6 (automático en el Historial). Con 1-2 no ocurre nada y la activación de este jugador termina de inmediato. Con 3+, el jugador rival elegido queda Distraído y la activación de este jugador termina de inmediato.
+
+MOTOSIERRA
+Cuando este Jugador es activado, puede declarar una acción especial de Ataque con motosierra; no hay limite al número de jugadores que pueden declarar esta acción especial cada turno.
+Cuando este jugador realiza esta acción especial, tira 1D6. Con 2+, puede realizar de inmediato una tirada de Armadura contra un jugador rival En pie, aplicando un modificador de +3. 
+Con un 1, en cambio, la motosierra se descontrola y el jugador que lo realiza jugador es Derribado y se tiran Armadura contra el, esta tirada para ver si no se descontrola es automática en el Historial.
+Si este jugador es Derribado o se Cae por cualquier motivo, sea cual sea, el Entrenador rival aplicará un modificador de +3 a la tirada de Armadura contra este jugador. 
+Este modificador de +3 debe aplicarse siempre.
+Si quiere, el jugador puede usar su motosierra al realizar una acción de Falta. 
+En tal caso, podrá aplicar un modificador de +3 a la tirada de Armadura contra el jugador rival. No obstante, antes deberá tirar para ver si la motosierra se descontrola.
+Este jugador puede usar la acción especial de Ataque con motosierra para reemplazar la acción de Placaje que forma parte de una acción de Penetración, pero su activación finalizará Igualmente una vez resuelta la acción especial de Ataque con motosierra. En este caso, se usará en la ruleta el Blitz y una vez se elige el oponente, damos opcion de Placar o Motosierra (como hemos previsto con Masticar) así, al usar Blitz en la 1ra ruleta ya queda deshabilitado para ese turno al resto del equipo.
+
+SED DE SANGRE
+Cuando este jugador es activado, tras declarar su acción, debe tirar 106, sumando 1 al dado si ha declarado una acción de Placaje o de Penetración. Si el resultado es igual o superior al número que se indica entre paréntesis, se activa de manera normal. En cambio, si el resultado es Inferior al número Indicado entre paréntesis, o un 1 natural, este jugador se activa de manera normal pero si quiere puede cambiar su acción declarada por una acción de acción de Movimiento, Si la acción antes declarada solo puede realizarse una vez por turno (como una Penetración), contará como dicha acción para ese turno. Al final de su activación, este jugador puede morder a un compañero Thrall Lineman adyacente, sin importar el estado en el que se encuentre dicho Thrall Lineman.
+Si le muerde, haz una tirada de Heridas por el Thrall Lineman, tratando cualquier resultado de Lesionado como Magullado; esto no causa un cambio de turno a menos que el Thrall Lineman fuese el portador del balón. Si este jugador no muerde a un Thrall Lineman por el motivo que sea, se produce un cambio de turno, este jugador queda Distraído, inmediatamente deja caer el balón si era el portador. Si estaba en la zona de anotación rival, no anota touchdown. Un jugador que haya fallado esta tirada y quiera realizar una acción de Pase, de Entregar el balón, o anotar touchdown, debe morder a un Thrall Lineman antes de realizar dicha acción o de anotar.
+Esta tirada de Sed de Sangre se hace automática en el Historial y cuando la falla, saldria modal avisando de que ha sido fallado y las opciones que tiene para realizar y que decida.

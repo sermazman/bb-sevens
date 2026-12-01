@@ -3815,6 +3815,7 @@ function getActionMenuOptionsBase(p){
   if(throwTeamWheelActive && declaredAction==='throwteam' && selected===p.id){
     return [{ icon:(p.kickDeclared ? '🦵' : '🤾'), label:(p.kickDeclared ? 'Chutar compañero' : 'Lanzar compañero'), fn:'actionMenuThrowGo' }];
   }
+  if(hasSquigRage(p) && !p.squigRolled && !squigRestrained(p)) return [{ icon:'🦑', label:'Activar', fn:'actionMenuSquigActivate' }];
   if(p.condition==='tumbado'){
     // "Ruleta de Tumbados" — levantarse ya cuenta como activación, así que cada opción pasa por su propio chequeo de rasgo.
     const opts = [];
@@ -3857,6 +3858,8 @@ function getActionMenuOptionsBase(p){
   if(canMasticar(p)){
     opts.push({ icon:'🦷', label:'Masticar', fn:'actionMenuMasticar' });
   }
+  if(!p.rooted && hasMirada(p)) opts.push({ icon:'👁️', label:'Mirada hipnótica', fn:'actionMenuMirada' });
+  if(canSierra(p)) opts.push({ icon:'🪚', label:'Ataque con motosierra', fn:'actionMenuSierra' });
   if(!p.rooted && canSecureBall(p)){
     opts.push({ icon:'🔒', label:'Asegurar', fn:'actionMenuSecureBall' });
   }
@@ -3907,7 +3910,7 @@ function renderActionMenu(){
     btn.style.left = (x-28)+'px';
     btn.style.top = (y-28)+'px';
     btn.innerHTML = `<div class="rm-icon">${opt.icon}</div><div class="rm-label">${opt.label}</div>`;
-    btn.onclick = (e)=>{ e.stopPropagation(); window[opt.fn](); };
+    btn.onclick = (e)=>{ e.stopPropagation(); bloodGate(opt, p); };
     container.appendChild(btn);
   });
   document.body.appendChild(container);
@@ -4404,7 +4407,7 @@ function tokenClicked(id){
   }
   if(blitzActivePlayer!==null && isValidBlockTarget(id)){
     const blitzAttacker = players.find(x=>x.id===blitzActivePlayer);
-    if(blitzAttacker && (hasVomito(blitzAttacker) || hasExhalar(blitzAttacker))){
+    if(blitzAttacker && (hasVomito(blitzAttacker) || hasExhalar(blitzAttacker) || hasMotosierra(blitzAttacker))){
       openBlitzVomitChoice(blitzAttacker, id);
     } else if(blitzAttacker && hasBocaMonstruosa(blitzAttacker)){
       openBlitzMastChoice(id);
@@ -4415,6 +4418,7 @@ function tokenClicked(id){
     }
     return;
   }
+  if(miradaAfterMoveClick(id)) return;
   if(isValidApunalarTarget(id)){
     const attacker = players.find(x=>x.id===selected);
     const target = players.find(x=>x.id===id);
@@ -4424,6 +4428,8 @@ function tokenClicked(id){
   }
   if(isValidVomitTarget(id)){
     if(declaredAction==='fuego') startFireOn(players.find(x=>x.id===selected), players.find(x=>x.id===id));
+    else if(declaredAction==='mirada') startMiradaOn(players.find(x=>x.id===selected), players.find(x=>x.id===id));
+    else if(declaredAction==='sierra') startSierraOn(players.find(x=>x.id===selected), players.find(x=>x.id===id), false);
     else startVomitOn(players.find(x=>x.id===selected), players.find(x=>x.id===id));
     return;
   }
@@ -6167,7 +6173,7 @@ function canVomit(p){
     Math.max(Math.abs(p2.row-p.row), Math.abs(p2.col-p.col))===1);
 }
 function isValidVomitTarget(targetId){
-  if((declaredAction!=='vomito' && declaredAction!=='fuego') || selected===null) return false;
+  if((declaredAction!=='vomito' && declaredAction!=='fuego' && declaredAction!=='mirada' && declaredAction!=='sierra') || selected===null) return false;
   const a = players.find(x=>x.id===selected), t = players.find(x=>x.id===targetId);
   if(!a || !t) return false;
   return t.onPitch && t.team!==a.team && t.condition==='standing' && Math.max(Math.abs(t.row-a.row), Math.abs(t.col-a.col))===1;
@@ -6203,6 +6209,7 @@ function openBlitzVomitChoice(attacker, defenderId){
   const opts = [{ key:'placaje', label:'⚔️ Placaje' }];
   if(hasVomito(attacker)) opts.push({ key:'vomito', label:'🤮 Proyectil de vómito', primary:true });
   if(hasExhalar(attacker)) opts.push({ key:'fuego', label:'🔥 Exhalar fuego', primary:true });
+  if(hasMotosierra(attacker)) opts.push({ key:'sierra', label:'🪚 Motosierra', primary:true });
   if(playerHasSkill(attacker, 'apuñalar', 'stab')) opts.push({ key:'apunalar', label:'🔪 Apuñalar' });
   if(hasBocaMonstruosa(attacker)) opts.push({ key:'masticar', label:'🦷 Masticar' });
   opts.push({ key:'cancel', label:'Cancelar' });
@@ -6216,6 +6223,7 @@ function vomitBlitzChosen(data, key){
   if(key==='apunalar'){ executeApunalarHit(at, df, true); return; }
   if(key==='masticar'){ if(!asqueroso(at, df)) return; executeMasticarHit(at, df, true); return; }
   if(key==='fuego'){ executeFireHit(at, df, true); return; }
+  if(key==='sierra'){ if((at.remainingMove ?? at.ma) >= 1){ at.remainingMove -= 1; } startSierraOn(at, df, true); return; }
   executeVomitHit(at, df, true);
 }
 function isValidMasticarTarget(targetId){
@@ -6743,7 +6751,11 @@ function handleDecision(d, key){
     case 'saboAsk':    return saboAnswer(d, key);
     case 'planeoAsk':  return planeoAnswer(d, key);
     case 'planeoSide': return planeoSide(d.data, key);
+    case 'squigMate': return squigMateAnswer(d.data, key);
     case 'vomitBlitz': return vomitBlitzChosen(d.data, key);
+    case 'miradaAsk': return miradaAskAnswer(d.data, key);
+    case 'bloodFail': return bloodFailAnswer(d.data, key);
+    case 'bloodBite': return bloodBiteAnswer(d.data, key);
     case 'chainSide':  return chainSideChosen(d.data, key);
     case 'chainNext':  return chainNextChosen(key);
     case 'precipAsk':  return precipAnswer(d, key);
@@ -7584,6 +7596,270 @@ function saboAnswer(d, key){
   openArmorModal(att);
 }
 
+
+// ===== MIRADA HIPNÓTICA · MOTOSIERRA · SED DE SANGRE =====
+function hasMirada(p){ return !!p && playerHasSkill(p, 'mirada hipnótica', 'mirada hipnotica', 'hypnotic gaze'); }
+function hasMotosierra(p){ return !!p && playerHasSkill(p, 'motosierra', 'chainsaw'); }
+function bloodlustX(p){
+  if(!p || !p.skills) return null;
+  for(const sk of p.skills){
+    const n = normalizeSkillText(sk);
+    if(n.includes('sed de sangre') || n.includes('bloodlust') || n.includes('blood lust')){
+      const m = n.match(/(\d)\s*\+?/);
+      return m ? parseInt(m[1],10) : 2;
+    }
+  }
+  return null;
+}
+function hasBloodlust(p){ return bloodlustX(p)!==null; }
+function isThrallLineman(t){ return !!t && /thrall|esclav/i.test(String(t.position||'')); }
+function canMirada(p){ return hasMirada(p) && adjacentStandingRivals(p).length>0; }
+function canSierra(p){ return hasMotosierra(p) && adjacentStandingRivals(p).length>0; }
+
+function actionMenuMirada(){
+  const id = pendingActionMenuPlayer; closeActionMenu();
+  const p = players.find(x=>x.id===id); if(!p) return;
+  p.miradaDeclared = true;
+  selected = id;
+  log('👁️ ' + p.name + ' declara Mirada hipnótica (no gasta el Blitz del equipo): puede mover y luego hacer clic en un rival En pie adyacente para mirarlo.');
+  runTraitCheckThen(p, 'move');
+}
+function actionMenuSierra(){
+  const id = pendingActionMenuPlayer; closeActionMenu();
+  const p = players.find(x=>x.id===id); if(!p) return;
+  selected = id; declaredAction = 'sierra';
+  updateStatus(p.name + ' declara Ataque con motosierra — elegid al rival En pie adyacente.');
+  renderPitch(); renderSelInfo(); broadcastState();
+}
+function startMiradaOn(a, t){
+  a.activated = true; selected = null; declaredAction = null; blitzActivePlayer = null; blockTargeting = null;
+  const d = rollDieN(6);
+  if(d>=3){
+    t.condition = 'despistado';
+    log('👁️ MIRADA HIPNÓTICA: ' + a.name + ' sobre ' + t.name + ' (D6=' + d + ', 3+) → ' + t.name + ' queda DISTRAÍDO. La activación de ' + a.name + ' termina.');
+  } else {
+    log('👁️ MIRADA HIPNÓTICA: ' + a.name + ' sobre ' + t.name + ' (D6=' + d + ') → no pasa nada. La activación de ' + a.name + ' termina.');
+  }
+  renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+}
+// Mirada tras un Movimiento: clic en un rival adyacente mientras el jugador está en 'move'
+function miradaAfterMoveClick(id){
+  if(declaredAction!=='move' || selected===null || pendingDecision) return false;
+  const a = players.find(x=>x.id===selected), t = players.find(x=>x.id===id);
+  if(!a || !t || !hasMirada(a) || !a.miradaDeclared || a.team===t.team || !t.onPitch || t.condition!=='standing' || a.condition!=='standing') return false;
+  if(Math.max(Math.abs(t.row-a.row), Math.abs(t.col-a.col))!==1) return false;
+  openDecision({ id:'miradaAsk', team:a.team, title:'👁️ MIRADA HIPNÓTICA', text: a.name + ' puede usar Mirada hipnótica sobre ' + t.name + '. Después NO podrá seguir moviéndose y su activación termina.',
+    options:[{ key:'yes', label:'Sí, usar Mirada', primary:true }, { key:'no', label:'No' }], cancelKey:'no', data:{ aid:a.id, tid:t.id } });
+  return true;
+}
+function miradaAskAnswer(d, key){
+  if(key!=='yes') return;
+  const a = players.find(x=>x.id===d.aid), t = players.find(x=>x.id===d.tid);
+  if(a && t) startMiradaOn(a, t);
+}
+function startSierraOn(a, t, isBlitz){
+  a.activated = true; selected = null; declaredAction = null; blitzActivePlayer = null; blockTargeting = null;
+  const d = rollDieN(6);
+  if(d>=2){
+    log('🪚 MOTOSIERRA: ' + a.name + ' ataca a ' + t.name + ' (D6=' + d + ', 2+) → tirada de Armadura con +3.' + (isBlitz ? ' (sustituye al Placaje del Blitz)' : ''));
+    armorBonusMap[t.id] = { mod:3, keep:true, label:'Motosierra' };
+    renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+    openArmorModal(t);
+  } else {
+    log('🪚 MOTOSIERRA: ' + a.name + ' (D6=1) → ¡REBOTA! ' + a.name + ' es Derribado y se tira Armadura contra él (+3 del rival).');
+    queueBallDropIfCarrier(a.id, a.row, a.col);
+    a.condition = 'tumbado'; a.rooted = false;
+    markTurnover('rebote de motosierra de ' + a.name);
+    renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+    openArmorModal(a);
+  }
+}
+
+// ---- SED DE SANGRE ----
+function bloodGate(opt, p){
+  if(!hasBloodlust(p) || p.bloodRolled || opt.fn==='actionMenuEndActivation' || (kickoffEvt && kickoffEvt.phase==='charge')){ window[opt.fn](); return; }
+  const X = bloodlustX(p);
+  const aggressive = /placar|blitz/i.test(opt.label || '') ;
+  const nat = rollDieN(6), tot = nat + (aggressive ? 1 : 0);
+  p.bloodRolled = true;
+  const ok = nat!==1 && tot>=X;
+  log('🧛 SED DE SANGRE (' + X + '+): ' + p.name + ' declara ' + opt.label + ' — D6=' + nat + (aggressive ? ' +1 (Placaje/Penetración) = ' + tot : '') + (ok ? ' → ¡se controla! Activa con normalidad.' : (nat===1 ? ' → 1 natural: FALLA.' : ' → FALLA.')));
+  if(ok){ broadcastState(); window[opt.fn](); return; }
+  p.bloodFailed = true;
+  const needsBite = /pase|entrega/i.test(opt.label || '');
+  const moveFn = p.condition==='tumbado' ? 'actionMenuStandMove' : 'actionMenuMove';
+  const opts = [{ key:'keep', label: needsBite ? '🧛 Morder a un Esclavo y seguir con ' + opt.label : 'Seguir con ' + opt.label, primary:true }];
+  if(opt.fn!==moveFn) opts.push({ key:'move', label:'🏃 Cambiar a Movimiento' });
+  closeActionMenu();
+  openDecision({ id:'bloodFail', team:p.team, title:'🧛 SED DE SANGRE — FALLADA',
+    text: p.name + ' ha fallado la tirada (D6=' + nat + (aggressive ? '+1' : '') + ' frente a ' + X + '+). Activa con normalidad y puede cambiar la acción declarada a Movimiento (si era una acción de una vez por turno, sigue contando como usada). Al terminar su activación deberá morder a un Esclavo (Thrall Lineman) adyacente (tirada de Heridas con Lesionado→Magullado, sin cambio de turno salvo que fuera portador del balón); si no muerde: cambio de turno, queda Distraído, suelta el balón y no puede anotar. Para Pasar, Entregar o anotar debe morder ANTES.',
+    options:opts, cancelKey:'keep', data:{ pid:p.id, fn:opt.fn, moveFn, needsBite } });
+}
+function bloodFailAnswer(d, key){
+  const p = players.find(x=>x.id===d.pid); if(!p) return;
+  const fn = key==='move' ? d.moveFn : d.fn;
+  if(key!=='move' && d.needsBite){ p.bloodPending = fn; bloodAskBite(p, 'pre'); return; }
+  pendingActionMenuPlayer = p.id;
+  window[fn]();
+}
+function bloodAskBite(p, ctx){
+  const thralls = players.filter(t=>t.onPitch && t.team===p.team && t.id!==p.id && isThrallLineman(t) && Math.max(Math.abs(t.row-p.row), Math.abs(t.col-p.col))===1);
+  const opts = thralls.map(t=>({ key:'bite:'+t.id, label:'🧛 Morder a ' + t.name + ' (#' + (t.num ?? '?') + ')', primary:true }));
+  opts.push({ key:'nobite', label: ctx==='end' ? 'No morder (cambio de turno)' : 'No morder' });
+  openDecision({ id:'bloodBite', team:p.team, title:'🧛 SED DE SANGRE — ¿MORDER?',
+    text: p.name + (ctx==='end' ? ' termina su activación' : (ctx==='td' ? ' ha llegado a la zona de anotación' : ' quiere Pasar/Entregar')) + ' tras fallar Sed de sangre. ' + (thralls.length ? 'Puede morder a un Esclavo adyacente.' : 'No hay ningún Esclavo (Thrall Lineman) adyacente.') + (ctx==='end' ? ' Si no muerde: cambio de turno, queda Distraído y suelta el balón.' : ' Sin morder no puede ' + (ctx==='td' ? 'anotar.' : 'hacerlo.')),
+    options:opts, cancelKey:'nobite', data:{ pid:p.id, ctx } });
+}
+function bloodBiteAnswer(d, key){
+  const p = players.find(x=>x.id===d.pid); if(!p) return;
+  if(key && key.indexOf('bite:')===0){
+    const t = players.find(x=>x.id===parseInt(key.slice(5),10) || String(x.id)===key.slice(5));
+    if(!t){ return; }
+    p.bloodBitten = true; p.bloodDone = true;
+    t.bloodBite = true;
+    log('🧛 ' + p.name + ' muerde a ' + t.name + ' — tirada de Heridas (Lesionado se trata como Magullado).');
+    if(d.ctx==='td') p.bloodTdPending = true;
+    if(ball.carrierId===t.id){ queueBallDropIfCarrier(t.id, t.row, t.col); markTurnover('el Esclavo mordido llevaba el balón'); }
+    renderRosters(); renderPitch(); renderSelInfo();
+    armorForPlayer = t.id; crowdPushMode = false;
+    document.getElementById('armorText').textContent = t.name + ' es mordido por ' + p.name + ' — tirada de Heridas directa (Lesionado cuenta como Magullado).';
+    document.getElementById('armorRollBtn').style.display = 'none';
+    document.getElementById('armorDie1').textContent='–'; document.getElementById('armorDie2').textContent='–';
+    document.getElementById('armorSum').textContent='(sin tirada de armadura)';
+    document.getElementById('armorPassRow').style.display='none';
+    document.getElementById('injuryBlock').style.display='block';
+    document.getElementById('injuryDie1').textContent='–'; document.getElementById('injuryDie2').textContent='–';
+    document.getElementById('injurySum').textContent='Suma: –';
+    document.getElementById('armorModal').classList.add('show');
+    broadcastState();
+    return;
+  }
+  // No muerde
+  if(d.ctx==='pre'){
+    log('🧛 ' + p.name + ' no muerde: no puede Pasar/Entregar — pasa a Movimiento.');
+    pendingActionMenuPlayer = p.id; p.bloodPending = null;
+    actionMenuMove();
+    return;
+  }
+  if(d.ctx==='td'){ log('🧛 ' + p.name + ' no muerde: no puede anotar.'); return; }
+  bloodPenalty(p);
+}
+function bloodPenalty(p){
+  p.bloodDone = true;
+  log('🧛 SED DE SANGRE: ' + p.name + ' no muerde — CAMBIO DE TURNO' + (p.condition==='standing' ? ', queda Distraído' : '') + (ball.carrierId===p.id ? ' y suelta el balón (no hay touchdown)' : '') + '.');
+  if(p.condition==='standing') p.condition = 'despistado';
+  const hadBall = ball.carrierId===p.id;
+  renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+  markTurnover('sed de sangre de ' + p.name);
+  if(hadBall){ dropBallAndBounce({ r:p.row, c:p.col, playerId:p.id, exitR:null, exitC:null }); }
+  bloodTurnoverArmed = true;
+}
+let bloodTurnoverArmed = false, bloodQ = 0;
+function bloodTick(){
+  if(phase!=='live' || pendingDecision || !carreraQuiet() && !(bloodTurnoverArmed && pendingTurnoverAfterResolve && !anyModalOpen() && !ballBounceActive)){ bloodQ = 0; return; }
+  if(!isCarreraActor(state.active)){ return; }
+  bloodQ++; if(bloodQ<2) return;
+  if(bloodTurnoverArmed){
+    if(anyModalOpen() || ballBounceActive || pendingCatch) return;
+    bloodTurnoverArmed = false; pendingTurnoverAfterResolve = false; bloodQ = 0;
+    autoTurnoverThenEndTurn(); return;
+  }
+  const pend = players.find(x=>x.team===state.active && (x.bloodTdPending || x.bloodPending && x.bloodBitten));
+  if(pend){
+    if(pend.bloodTdPending){ pend.bloodTdPending = false; bloodQ = 0; checkTouchdown(pend); return; }
+    const fn = pend.bloodPending; pend.bloodPending = null; bloodQ = 0;
+    pendingActionMenuPlayer = pend.id; window[fn](); return;
+  }
+  const p = players.find(x=>x.team===state.active && x.bloodFailed && !x.bloodDone && x.activated && selected!==x.id);
+  if(!p) return;
+  bloodQ = 0;
+  if(!p.onPitch || (p.condition!=='standing' && p.condition!=='despistado')){ p.bloodDone = true; broadcastState(); return; }
+  bloodAskBite(p, 'end');
+}
+setInterval(()=>{ try{ bloodTick(); }catch(e){ console.error(e); } }, 400);
+
+
+// ===== SQUIG RAGE · SQUIG RESTRAINT =====
+function hasSquigRage(p){ return !!p && playerHasSkill(p, 'squig rage'); }
+function hasSquigRestraint(p){ return !!p && playerHasSkill(p, 'squig restraint'); }
+function squigRestrainer(p){
+  return players.find(o=>o.onPitch && o.team===p.team && o.id!==p.id && o.condition==='standing' && hasSquigRestraint(o) &&
+    Math.max(Math.abs(o.row-p.row), Math.abs(o.col-p.col))<=3) || null;
+}
+function squigRestrained(p){ return !!squigRestrainer(p); }
+function openRuletaFor(p){
+  pendingActionMenuPlayer = p.id;
+  renderActionMenu();
+  broadcastState();
+}
+function actionMenuSquigActivate(){
+  const id = pendingActionMenuPlayer; closeActionMenu();
+  const p = players.find(x=>x.id===id); if(!p) return;
+  p.squigRolled = true;
+  const d = rollDieN(6);
+  if(d>=3){
+    log('🦑 SQUIG RAGE: ' + p.name + ' tira D6=' + d + ' (3+) → se activa con normalidad.');
+    openRuletaFor(p);
+    return;
+  }
+  log('🦑 SQUIG RAGE: ' + p.name + ' tira D6=' + d + ' (1-2) → ¡pierde el control!');
+  selected = id;
+  const rivals = adjacentStandingRivals(p);
+  const wasDown = p.condition==='tumbado';
+  if(wasDown && !(rivals.length && playerHasSkill(p, 'en pie de un salto', 'jump up'))){
+    p.activated = true; selected = null; declaredAction = null;
+    log('🦑 ' + p.name + ' sigue Tumbado y queda Distraído; su activación termina.');
+    renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+    return;
+  }
+  if(rivals.length){
+    if(wasDown){ p.condition = 'standing'; log('🤸 ' + p.name + ' se levanta con En pie de un salto para placar.'); }
+    declaredAction = 'block';
+    startBlockTargeting();
+    log('🦑 ' + p.name + ' debe Placar a un rival que marca — ' + teamName(p.team) + ' elige a cuál (su activación termina tras el Placaje).');
+    renderPitch(); renderSelInfo(); broadcastState();
+    return;
+  }
+  const mates = players.filter(o=>o.onPitch && o.team===p.team && o.id!==p.id && o.condition==='standing' && Math.max(Math.abs(o.row-p.row), Math.abs(o.col-p.col))===1);
+  if(!mates.length){
+    p.condition = 'despistado'; p.activated = true; selected = null; declaredAction = null;
+    log('🦑 ' + p.name + ' no tiene rival ni compañero adyacente: queda Distraído y su activación termina.');
+    renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+    return;
+  }
+  const opts = mates.map(o=>({ key:'mate:'+o.id, label:'💥 Derribar a ' + o.name + ' (#' + (o.num ?? '?') + ')' + (ball.carrierId===o.id ? ' ⚠ lleva el balón' : '') }));
+  opts.push({ key:'none', label:'No derribar a nadie (queda Distraído y termina)' });
+  openDecision({ id:'squigMate', team:p.team, title:'🦑 SQUIG RAGE',
+    text: p.name + ' no marca a ningún rival. Puede derribar a un compañero adyacente (Armadura normal; cambio de turno solo si llevaba el balón) y seguir su activación, pero quedará Distraído. Si no derriba a nadie, queda Distraído y su activación termina.',
+    options:opts, cancelKey:'none', data:{ pid:p.id } });
+}
+function squigMateAnswer(d, key){
+  const p = players.find(x=>x.id===d.pid); if(!p) return;
+  if(key && key.indexOf('mate:')===0){
+    const m = players.find(x=>String(x.id)===key.slice(5)); if(!m) return;
+    log('🦑 ' + p.name + ' derriba a su compañero ' + m.name + '.');
+    p.condition = 'despistado';
+    if(ball.carrierId===m.id){ queueBallDropIfCarrier(m.id, m.row, m.col); markTurnover('derriba a un compañero con el balón'); }
+    m.condition = 'tumbado'; m.rooted = false;
+    p.squigMenu = true;
+    renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+    openArmorModal(m);
+    return;
+  }
+  p.condition = 'despistado'; p.activated = true; selected = null; declaredAction = null;
+  log('🦑 ' + p.name + ' no derriba a nadie: queda Distraído y su activación termina.');
+  renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+}
+let squigQ = 0;
+setInterval(()=>{ try{
+  if(phase!=='live' || pendingDecision || !carreraQuiet()){ squigQ = 0; return; }
+  const p = players.find(x=>x.squigMenu && x.team===state.active);
+  if(!p || !isCarreraActor(p.team)) return;
+  if(++squigQ<2) return; squigQ = 0;
+  p.squigMenu = false;
+  if(p.onPitch && !p.activated && (p.condition==='standing' || p.condition==='despistado')){ selected = p.id; openRuletaFor(p); }
+}catch(e){ console.error(e); } }, 400);
+
 // ===== LANZAR COMPAÑERO =====
 let throwTeamWheelActive = false;
 let throwSt = null;            // { stage:'pick'|'target'|'check', throwerId, thrownId, candIds, wasDown }
@@ -8035,7 +8311,23 @@ setInterval(()=>{ try{ crujirTick(); }catch(e){ console.error(e); } }, 650);
 function startFoulOn(fouler, target){
   const offAssisters = getAssistingPlayers(fouler.team, target.id, fouler.id, 'foulOff');
   const defAssisters = getAssistingPlayers(target.team, fouler.id, target.id, 'foulDef');
-  const modifier = offAssisters.length - defAssisters.length;
+  let modifier = offAssisters.length - defAssisters.length;
+  if(hasMotosierra(fouler)){
+    const kd = rollDieN(6);
+    if(kd===1){
+      log('🪚 MOTOSIERRA: ' + fouler.name + ' intenta la Falta con la motosierra (D6=1) → ¡rebota! Es Derribado y se tira Armadura contra él.');
+      queueBallDropIfCarrier(fouler.id, fouler.row, fouler.col);
+      fouler.condition = 'tumbado'; fouler.rooted = false; fouler.activated = true;
+      selected = null; declaredAction = null;
+      markTurnover('rebote de motosierra de ' + fouler.name);
+      renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+      openArmorModal(fouler);
+      return;
+    }
+    modifier += 3;
+    log('🪚 MOTOSIERRA: ' + fouler.name + ' (D6=' + kd + ') no rebota — +3 a la Armadura de ' + target.name + '.');
+  }
+  if(hasMotosierra(target)){ modifier += 3; log('🪚 ' + target.name + ' lleva motosierra y está en el suelo: +3 a la Armadura del rival.'); }
   pendingFoulContext = {
     foulerId: fouler.id, targetId: target.id,
     offAssists: offAssisters.length, defAssists: defAssisters.length, modifier,
@@ -8954,6 +9246,10 @@ function continueFinishPushSequenceAfterSteal(info){
 function checkTouchdown(p){
   if(bombSt) return;
   if(ball.carrierId!==p.id) return;
+  if(hasBloodlust(p) && p.bloodFailed && !p.bloodBitten){
+    if(p.col===(p.team==='A' ? (COLS-1) : 0) && !p.bloodTdAsked){ p.bloodTdAsked = true; bloodAskBite(p, 'td'); }
+    return;
+  }
   const opponentEndzoneCol = p.team==='A' ? (COLS-1) : 0;
   if(p.col===opponentEndzoneCol){
     pendingTD = { team: p.team, name: p.name };
@@ -10465,6 +10761,13 @@ function openArmorModal(p){
     log('🏈 ' + p.name + ' cae sobre la casilla del balón: el balón rebotará.');
   }
   crowdPushMode = false;
+  if(hasMotosierra(p) && (p.condition==='tumbado' || p.condition==='aturdido') && !(pendingFoulContext && pendingFoulContext.targetId===p.id) && !(pendingApunalarContext && pendingApunalarContext.targetId===p.id)){
+    const ex = armorBonusMap[p.id];
+    if(!(ex && ex.sierraAdded)){
+      armorBonusMap[p.id] = ex ? { ...ex, mod:(ex.mod||0)+3, sierraAdded:true, label:(ex.label||'Bonus')+' + Motosierra' } : { mod:3, keep:false, sierraAdded:true, label:'Motosierra (el rival aplica +3)' };
+      log('🪚 ' + p.name + ' lleva motosierra y cae: el rival aplica +3 a la Armadura.');
+    }
+  }
   if(saboteurOffer(p)) return;
   if(hasChain(p) && !(pendingFoulContext && pendingFoulContext.targetId===p.id) && !(pendingApunalarContext && pendingApunalarContext.targetId===p.id)){ openChainInjury(p); return; }
   document.getElementById('armorText').textContent = `Tirando armadura a ${p.name} con AV ${p.av ?? '(sin dato)'}.`;
@@ -10813,6 +11116,7 @@ function rollInjury(){
 function applyInjuryOutcome(p, kind){
   if(!p) return;
   if(kind==='aturdido' && (hasChain(p) || p.kickInjury)){ log('⚠️ ' + p.name + ': el resultado Aturdido se trata como Inconsciente.'); kind = 'ko'; }
+  if(p.bloodBite){ if(kind==='injuredGrave' || kind==='dead'){ log('🧛 Mordisco: el resultado de Lesionado se trata como Magullado.'); kind = 'injured'; } p.bloodBite = false; }
   p.kickInjury = false;
   if(kind==='aturdido'){
     if(crowdPushMode){
@@ -11033,7 +11337,7 @@ function beginTurn(team){
   handoffUsedByTeam[team] = false;
   despejeUsedByTeam[team] = false;
   bombUsedByTeam[team] = false;
-  players.forEach(x=>{ x.chaseUses = 0; x.despejeDeclared = false; });
+  players.forEach(x=>{ x.chaseUses = 0; x.despejeDeclared = false; x.miradaDeclared = false; x.squigRolled = false; x.squigMenu = false; x.bloodRolled = false; x.bloodFailed = false; x.bloodDone = false; x.bloodBitten = false; x.bloodTdAsked = false; x.bloodPending = null; });
   foulUsedByTeam[team] = false;
   passUsedByTeam[team] = false;
   throwUsedByTeam[team] = false;
@@ -11935,7 +12239,7 @@ try{ applyBoardView(); setSwitch('wfSw', weatherFieldAuto); updateTackleZonesBut
     ids.forEach(id=>{ const el = document.getElementById(id); if(el){ upd(el); mo.observe(el, { childList:true, characterData:true, subtree:true }); } });
   }catch(e){}
 })();
-window.APP_JS_VERSION = 'A_V98'; // ← sube este número cada vez que edites app.js
+window.APP_JS_VERSION = 'A_V101'; // ← sube este número cada vez que edites app.js
 
 (function showVersionBadge(){
   const wVersion = document.documentElement.dataset.wVersion || 'W_?';

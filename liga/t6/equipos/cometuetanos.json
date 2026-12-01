@@ -143,7 +143,8 @@
       "pa": "4+",
       "av": "10+",
       "skills": [
-        "Linea - Orc"
+        "Linea - Orc",
+        "Placar"
       ]
     }
   ],
@@ -340,7 +341,17 @@
         "progression": {
           "sppTotal": 3,
           "sppUnspent": 3,
-          "improvements": []
+          "improvements": [
+            {
+              "matchId": "T6-J02",
+              "order": 1,
+              "category": "primary",
+              "selection": "chosen",
+              "skill": "Placar",
+              "sppCost": 0,
+              "valueExtra": 10000
+            }
+          ]
         },
         "statistics": {
           "sprints": 0,
@@ -528,11 +539,21 @@
             "deaths": 0,
             "mvp": 0,
             "injurySuffered": "none",
-            "sppEarned": 3
+            "sppEarned": 3,
+            "improvements": [
+              {
+                "order": 1,
+                "category": "primary",
+                "selection": "chosen",
+                "skill": "Placar",
+                "sppCost": 0,
+                "valueExtra": 10000
+              }
+            ]
           }
         ],
         "notes": "",
-        "registeredAt": "2026-12-01T11:13:38.753Z"
+        "registeredAt": "2026-12-01T11:25:21.729Z"
       }
     ],
     "retiredPlayers": [

@@ -1397,7 +1397,7 @@ function mvRoundStandings(n){
     const pl=ms.filter(m=>m.result.outcome!=='unplayed'), x={played:ms.length,nj:ms.length-pl.length,won:ms.filter(m=>m.result.outcome==='win').length,drawn:ms.filter(m=>m.result.outcome==='draw').length,lost:ms.filter(m=>m.result.outcome==='loss').length};
     x.pct=x.played?(x.won+0.5*x.drawn)/x.played:0;
     x.tdd=sum(m=>m.result.teamScore)-sum(m=>m.result.opponentScore);
-    x.calav=sum(m=>st(m).skullsFor)+sum(m=>st(m).onesFor);
+    x.skulls=sum(m=>st(m).skullsFor);x.calav=x.skulls+sum(m=>st(m).onesFor);
     x.tie=x.calav*0.5+pl.filter(m=>m.result.teamScore-m.result.opponentScore>=3).length+pl.filter(m=>m.result.opponentScore===0).length+pl.filter(m=>(st(m).lightInjuriesFor||0)+(st(m).seriousInjuriesFor||0)+(st(m).deathsFor||0)>=3).length;
     x.spp=sum(m=>(m.playerEvents||[]).reduce((a,e)=>a+(e.sppEarned||0),0));
     return {t,x};
@@ -1430,8 +1430,10 @@ async function mvRoundImages(n){
     const st=mvRoundStandings(n), sum=mvRoundSummary(n);
     const standings=await Promise.all(st.map(async r=>{ const d=r.t.doc, lg=d.league.logo&&/^[\w.-]+\.png$/i.test(d.league.logo)?d.league.logo:null;
       return {name:r.t.name,race:d.race||'',color:d.color,w:r.x.won,d:r.x.drawn,l:r.x.lost,pct:r.x.pct,nj:r.x.nj>0,logo:lg?await igLoadImg(r.t.path.replace(/[^/]+$/,'')+lg,ghFolder(ghSettings())+'/'+lg):null}; }));
-    const ll=await igLoadImg('logoBB7.png','logoBB7.png');
-    const imgs=await buildRoundImages({season:mv.season,roundLabel:roundLabel(n),leagueLogo:ll,standings,tables:sum.tables,drafts:sum.drafts});
+    const ll=await igLoadImg('logoBB7.png','logoBB7.png'), trophy=await igLoadImg('icons/CalaverUnoTrophy.png','icons/CalaverUnoTrophy.png');
+    const byC=[...st].sort((a,b)=>b.x.calav-a.x.calav||b.x.skulls-a.x.skulls), top=byC[0], lead=top&&top.x.calav>0?byC.filter(r=>r.x.calav===top.x.calav&&r.x.skulls===top.x.skulls):[];
+    const calav=lead.length?{total:top.x.calav,teams:lead.map(r=>({name:r.t.name,logo:(standings[st.indexOf(r)]||{}).logo||null}))}:null;
+    const imgs=await buildRoundImages({season:mv.season,roundLabel:roundLabel(n),leagueLogo:ll,trophy,calav,standings,tables:sum.tables,drafts:sum.drafts});
     igShow(roundId(mv.season,n),imgs,`T${mv.season}_J${pad2(n)}_jornada`,['clasificacion','resumen','resumen2','resumen3','resumen4','resumen5']);
   }catch(err){ toast('No se pudieron crear las imágenes: '+err.message); }
 }
@@ -1497,7 +1499,7 @@ async function buildRoundImages(o){
   const imgs=[];
   /* ---------- 1: clasificación ---------- */
   { const [c,g]=base('Clasificación','Tras la '+(o.roundLabel||'jornada').toLowerCase());
-    const S=o.standings||[], n=Math.max(S.length,1), x0=70,x1=1010, top=262, availEnd=1210;
+    const S=o.standings||[], n=Math.max(S.length,1), x0=70,x1=1010, top=262, availEnd=o.calav?1090:1210;
     const rh=Math.min(92,Math.floor((availEnd-top-26)/n)), bh=rh-8, k=bh/84;
     const cols=[[690,'V'],[770,'D'],[850,'E'],[975,'%']];
     g.font=`500 26px ${FU}`; g.fillStyle=MUT; g.letterSpacing='3px'; g.textAlign='center'; cols.forEach(([x,t])=>g.fillText(t,x,top)); g.letterSpacing='0px';
@@ -1516,6 +1518,18 @@ async function buildRoundImages(o){
       g.textAlign='center'; g.textBaseline='middle'; g.font=`400 ${Math.round(44*k)}px ${FT}`; g.fillStyle=TXT;
       [t.w,t.l,t.d].forEach((v,j)=>g.fillText(v,cols[j][0],cy+2)); g.fillStyle=ACCL; g.fillText(pct(t.pct),975,cy+2); g.textBaseline='alphabetic'; });
     if(n>4){ const yl=top+22+4*rh-4; g.strokeStyle=ACC; g.lineWidth=3; g.setLineDash([12,8]); g.beginPath(); g.moveTo(x0,yl); g.lineTo(x1,yl); g.stroke(); g.setLineDash([]); }
+
+    if(o.calav&&o.calav.total>0){ const y=1112, bh=104, cy=y+bh/2;
+      g.fillStyle=PANEL; g.fillRect(x0,y,x1-x0,bh); g.fillStyle=ACC; g.fillRect(x0,y,10,bh);
+      let x=x0+28;
+      if(o.trophy){ const L=o.trophy, hh=bh-14, ww=hh*L.width/L.height; g.drawImage(L,x,y+7,ww,hh); x+=ww+22; }
+      const tt=o.calav.teams.slice(0,3);
+      tt.forEach(t=>{ if(t.logo){ const L=t.logo, s2=Math.min(64/L.width,64/L.height); g.drawImage(L,x+(64-L.width*s2)/2,cy-L.height*s2/2,L.width*s2,L.height*s2); x+=76; } });
+      g.textAlign='left'; g.textBaseline='alphabetic'; g.fillStyle=TXT;
+      const nm=o.calav.teams.map(t=>(t.name||'').toUpperCase()).join(' / ');
+      fit(g,nm,`400 #px ${FT}`,x1-x-190,40,20); g.fillText(nm,x,cy+2);
+      g.fillStyle=MUT; g.font=`500 22px ${FU}`; g.letterSpacing='3px'; g.fillText('LÍDER TROFEO CALAVERUNOS',x,cy+30); g.letterSpacing='0px';
+      g.textAlign='right'; g.fillStyle=ACCL; g.font=`400 56px ${FT}`; g.fillText(String(o.calav.total),x1-24,cy+20); }
     g.textAlign='center'; g.strokeStyle=LINE; g.lineWidth=2; g.beginPath(); g.moveTo(x0,1236); g.lineTo(x1,1236); g.stroke();
     g.fillStyle=ACCL; g.font=`500 25px ${FU}`; g.letterSpacing='2px'; g.fillText('CLASIFICAN PARA PLAYOFFS LOS 4 PRIMEROS PUESTOS EN FASE REGULAR',W/2,1272); g.letterSpacing='0px';
     g.fillStyle=MUT; g.font=`500 22px ${FU}`; g.fillText('V victorias · D derrotas · E empates · % = (V + E×0,5) / PJ'+(any?' · * algún partido no jugado':''),W/2,1305);

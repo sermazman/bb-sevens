@@ -365,14 +365,14 @@
         "num": 7,
         "price": 85000,
         "progression": {
-          "sppTotal": 7,
-          "sppUnspent": 7,
+          "sppTotal": 10,
+          "sppUnspent": 10,
           "improvements": []
         },
         "statistics": {
           "sprints": 0,
           "passes": 0,
-          "touchdowns": 1,
+          "touchdowns": 2,
           "deflections": 0,
           "interceptions": 0,
           "lightInjuries": 0,
@@ -541,7 +541,7 @@
           "race": "Elven Union"
         },
         "result": {
-          "teamScore": 0,
+          "teamScore": 1,
           "opponentScore": 2,
           "outcome": "loss"
         },
@@ -563,9 +563,25 @@
         "treasurySpent": 0,
         "earnings": 0,
         "leaguePoints": 0,
-        "playerEvents": [],
+        "playerEvents": [
+          {
+            "num": 7,
+            "name": "SINCOSTILLAS",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 1,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 3
+          }
+        ],
         "notes": "",
-        "registeredAt": "2026-12-02T13:58:28.731Z"
+        "registeredAt": "2026-12-02T14:03:35.970Z"
       }
     ],
     "retiredPlayers": [],

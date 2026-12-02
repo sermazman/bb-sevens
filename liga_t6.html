@@ -460,23 +460,30 @@ function renderRetired(){
   for(const t of teams){ const d=t.doc, col=colorOf(d), ink=inkOf(d);
     (d.league.retiredPlayers||[]).forEach(p=>{
       const m=(d.league.matches||[]).find(x=>x.id===p.retiredAtMatch);
-      all.push({p,t,col,ink,dr:p.reason==='drafted',round:m?m.round||0:0,when:m?roundShort(m.round):(p.retiredAtMatch||'—'),killer:p.reason==='dead'?((p.killedBy&&p.killedBy.team)||(m&&m.opponent&&m.opponent.teamName)||''):'',kp:p.killedBy||{}}); }); }
+      all.push({p,t,col,ink,dr:p.reason==='drafted',kind:p.reason==='drafted'?'drafted':'dead',round:m?m.round||0:0,when:m?roundShort(m.round):(p.retiredAtMatch||'—'),killer:p.reason==='dead'?((p.killedBy&&p.killedBy.team)||(m&&m.opponent&&m.opponent.teamName)||''):'',kp:p.killedBy||{}}); }); }
+  /* drafteados recomprados: siguen en la plantilla, se leen de progression.draftPayments */
+  for(const t of teams){ const d=t.doc, col=colorOf(d), ink=inkOf(d);
+    (d.league.players||[]).forEach(lp=>{ const tp=d.players.find(x=>x.num===lp.num); if(!tp) return;
+      ((lp.progression||{}).draftPayments||[]).forEach(pay=>{
+        const m=(d.league.matches||[]).find(x=>x.id===pay.matchId), ev=m&&(m.playerEvents||[]).find(e=>e.num===lp.num&&e.draft==='paidValue');
+        const p={num:lp.num,name:tp.name,position:tp.position,skills:tp.skills,attributes:{ma:tp.ma,st:tp.st,ag:tp.ag,pa:tp.pa,av:tp.av},statistics:lp.statistics||{},progression:lp.progression||{improvements:[]},price:lp.price||0,draftValue:(ev&&ev.draftValue)||'',paid:pay.paid};
+        all.push({p,t,col,ink,dr:false,kind:'rebuy',round:m?m.round||0:0,when:m?roundShort(m.round):(pay.matchId||'—'),killer:'',kp:{}}); }); }); }
   all.sort((a,b)=>b.round-a.round||a.t.name.localeCompare(b.t.name,'es')||(a.p.num-b.p.num));
-  const nd=all.filter(x=>x.dr).length, nm=all.length-nd, f=ui.deadFilter||'all';
-  const rows=all.filter(x=>f==='all'||(f==='drafted'?x.dr:!x.dr));
+  const nd=all.filter(x=>x.kind==='drafted').length, nr=all.filter(x=>x.kind==='rebuy').length, nm=all.filter(x=>x.kind==='dead').length, f=ui.deadFilter||'all';
+  const rows=all.filter(x=>f==='all'||x.kind===f);
   const flt=(id,l,n)=>`<button type="button" class="btn small ${f===id?'primary':''}" data-dfilter="${id}">${l} (${n})</button>`;
-  const body=rows.map(({p,t,col,ink,dr,when,killer,kp})=>{const a=p.attributes||{},s=p.statistics||{},pr=p.progression||{improvements:[]};
+  const body=rows.map(({p,t,col,ink,dr,kind,when,killer,kp})=>{const a=p.attributes||{},s=p.statistics||{},pr=p.progression||{improvements:[]};
     const gained=new Set((pr.improvements||[]).filter(i=>i.skill).map(i=>normTxt(i.skill)));
     const sk=skillsHTML(p,gained);
     return`<tr><td class="l"><span class="tchip" style="background:${col};color:${ink}">${esc(t.name)}</span></td><td class="num">${esc(p.num)}</td>
       <td class="l"><strong>${esc(p.name)}</strong><br><span class="race">${esc(p.position)}</span></td>
-      <td><span class="pill ${dr?'draft':'out'}">${dr?'Drafteado':'Muerto'}</span>${dr&&p.draftValue?`<br><span class="race">Draft ${esc(p.draftValue)}</span>`:''}${!dr&&killer?`<br><span class="race">por ${esc(killer)}${kp.name?` · #${esc(kp.num)} ${esc(kp.name)}`:''}</span>`:''}</td><td class="l">${esc(when)}</td>
+      <td>${kind==='rebuy'?`<span class="pill draft"><s>Drafteado</s></span> <span class="pill ok">Recomprado</span><br><span class="race">${p.draftValue?`Draft ${esc(p.draftValue)} · `:''}pagó ${fmt(p.paid)}</span>`:`<span class="pill ${dr?'draft':'out'}">${dr?'Drafteado':'Muerto'}</span>${dr&&p.draftValue?`<br><span class="race">Draft ${esc(p.draftValue)}</span>`:''}`}${!dr&&killer?`<br><span class="race">por ${esc(killer)}${kp.name?` · #${esc(kp.num)} ${esc(kp.name)}`:''}</span>`:''}</td><td class="l">${esc(when)}</td>
       ${['ma','st','ag','pa','av'].map(k=>`<td class="num">${esc(a[k]??'')}</td>`).join('')}<td class="skills">${sk}</td>
       ${STAT_COLS.map(([k])=>`<td class="num">${s[k]||0}</td>`).join('')}<td class="num"><strong>${pr.sppTotal||0}</strong></td><td class="num">${fmt((p.price||0)+impValue({progression:pr}))}</td></tr>`}).join('');
-  $('#view').innerHTML=`<div class="hofintro"><h2 class="round">Drafteados y Muertos</h2><p class="hint" style="text-align:center">Jugadores que han salido de su equipo, con lo que llevaban conseguido.</p></div>
-  <div class="row" style="justify-content:center;margin:10px 0 14px">${flt('all','Todos',all.length)}${flt('drafted','Drafteados',nd)}${flt('dead','Muertos',nm)}</div>
+  $('#view').innerHTML=`<div class="hofintro"><h2 class="round">Drafteados y Muertos</h2><p class="hint" style="text-align:center">Jugadores que han salido de su equipo (y drafteados que se han recomprado), con lo que llevaban conseguido.</p></div>
+  <div class="row" style="justify-content:center;margin:10px 0 14px">${flt('all','Todos',all.length)}${flt('drafted','Drafteados',nd)}${nr?flt('rebuy','Recomprados',nr):''}${flt('dead','Muertos',nm)}</div>
   ${rows.length?`<div class="tscroll"><table><thead><tr><th class="l">Equipo</th><th>#</th><th class="l">Jugador</th><th>Estado</th><th class="l">Cuándo</th><th>MO</th><th>FU</th><th>AG</th><th>PA</th><th>AR</th><th class="l">Habilidades</th>${STAT_COLS.map(([,t])=>`<th>${t}</th>`).join('')}<th>SPP</th><th>Valor</th></tr></thead><tbody>${body}</tbody></table></div>
-  <p class="hint">«Cuándo» es la jornada en la que el jugador salió del equipo (J1, J2… SF = semifinal). Las habilidades en amarillo se ganaron en la liga. Valor = precio + mejoras en el momento de salir.</p>`:'<div class="empty">Todavía no hay jugadores en esta lista.</div>'}`;
+  <p class="hint">«Cuándo» es la jornada en la que el jugador salió del equipo (J1, J2… SF = semifinal). Las habilidades en amarillo se ganaron en la liga. Valor = precio + mejoras en el momento de salir. Los «Recomprados» son drafteados que el equipo ha pagado para conservar: siguen en la plantilla y se muestran con sus datos actuales.</p>`:'<div class="empty">Todavía no hay jugadores en esta lista.</div>'}`;
 }
 /* ---------- Hall of Fame ---------- */
 const HOF_TABLES=[

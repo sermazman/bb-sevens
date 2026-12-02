@@ -469,8 +469,8 @@ function renderRetired(){
         const p={num:lp.num,name:tp.name,position:tp.position,skills:tp.skills,attributes:{ma:tp.ma,st:tp.st,ag:tp.ag,pa:tp.pa,av:tp.av},statistics:lp.statistics||{},progression:lp.progression||{improvements:[]},price:lp.price||0,draftValue:(ev&&ev.draftValue)||'',paid:pay.paid};
         all.push({p,t,col,ink,dr:false,kind:'rebuy',round:m?m.round||0:0,when:m?roundShort(m.round):(pay.matchId||'—'),killer:'',kp:{}}); }); }); }
   all.sort((a,b)=>b.round-a.round||a.t.name.localeCompare(b.t.name,'es')||(a.p.num-b.p.num));
-  const nd=all.filter(x=>x.kind==='drafted').length, nr=all.filter(x=>x.kind==='rebuy').length, nm=all.filter(x=>x.kind==='dead').length, f=ui.deadFilter||'all';
-  const rows=all.filter(x=>f==='all'||x.kind===f);
+  const nd=all.filter(x=>x.kind!=='dead').length, nm=all.filter(x=>x.kind==='dead').length, f=ui.deadFilter||'all';
+  const rows=all.filter(x=>f==='all'||(f==='drafted'?x.kind!=='dead':x.kind==='dead'));
   const flt=(id,l,n)=>`<button type="button" class="btn small ${f===id?'primary':''}" data-dfilter="${id}">${l} (${n})</button>`;
   const body=rows.map(({p,t,col,ink,dr,kind,when,killer,kp})=>{const a=p.attributes||{},s=p.statistics||{},pr=p.progression||{improvements:[]};
     const gained=new Set((pr.improvements||[]).filter(i=>i.skill).map(i=>normTxt(i.skill)));
@@ -481,7 +481,7 @@ function renderRetired(){
       ${['ma','st','ag','pa','av'].map(k=>`<td class="num">${esc(a[k]??'')}</td>`).join('')}<td class="skills">${sk}</td>
       ${STAT_COLS.map(([k])=>`<td class="num">${s[k]||0}</td>`).join('')}<td class="num"><strong>${pr.sppTotal||0}</strong></td><td class="num">${fmt((p.price||0)+impValue({progression:pr}))}</td></tr>`}).join('');
   $('#view').innerHTML=`<div class="hofintro"><h2 class="round">Drafteados y Muertos</h2><p class="hint" style="text-align:center">Jugadores que han salido de su equipo (y drafteados que se han recomprado), con lo que llevaban conseguido.</p></div>
-  <div class="row" style="justify-content:center;margin:10px 0 14px">${flt('all','Todos',all.length)}${flt('drafted','Drafteados',nd)}${nr?flt('rebuy','Recomprados',nr):''}${flt('dead','Muertos',nm)}</div>
+  <div class="row" style="justify-content:center;margin:10px 0 14px">${flt('all','Todos',all.length)}${flt('drafted','Drafteados',nd)}${flt('dead','Muertos',nm)}</div>
   ${rows.length?`<div class="tscroll"><table><thead><tr><th class="l">Equipo</th><th>#</th><th class="l">Jugador</th><th>Estado</th><th class="l">Cuándo</th><th>MO</th><th>FU</th><th>AG</th><th>PA</th><th>AR</th><th class="l">Habilidades</th>${STAT_COLS.map(([,t])=>`<th>${t}</th>`).join('')}<th>SPP</th><th>Valor</th></tr></thead><tbody>${body}</tbody></table></div>
   <p class="hint">«Cuándo» es la jornada en la que el jugador salió del equipo (J1, J2… SF = semifinal). Las habilidades en amarillo se ganaron en la liga. Valor = precio + mejoras en el momento de salir. Los «Recomprados» son drafteados que el equipo ha pagado para conservar: siguen en la plantilla y se muestran con sus datos actuales.</p>`:'<div class="empty">Todavía no hay jugadores en esta lista.</div>'}`;
 }

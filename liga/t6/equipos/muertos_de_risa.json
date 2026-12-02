@@ -530,6 +530,42 @@
         ],
         "notes": "",
         "registeredAt": "2026-12-01T11:25:21.729Z"
+      },
+      {
+        "id": "T6-J03",
+        "round": 3,
+        "homeAway": "away",
+        "opponent": {
+          "teamId": "marienburg_ravens",
+          "teamName": "MARIENBURG RAVENS",
+          "race": "Elven Union"
+        },
+        "result": {
+          "teamScore": 0,
+          "opponentScore": 2,
+          "outcome": "loss"
+        },
+        "statistics": {
+          "lightInjuriesFor": 0,
+          "lightInjuriesAgainst": 0,
+          "seriousInjuriesFor": 0,
+          "seriousInjuriesAgainst": 0,
+          "deathsFor": 0,
+          "deathsAgainst": 0,
+          "sentOffFor": 0,
+          "sentOffAgainst": 0,
+          "skullsFor": 0,
+          "skullsAgainst": 0,
+          "onesFor": 0,
+          "onesAgainst": 1
+        },
+        "dedicatedFansGained": 0,
+        "treasurySpent": 0,
+        "earnings": 0,
+        "leaguePoints": 0,
+        "playerEvents": [],
+        "notes": "",
+        "registeredAt": "2026-12-02T13:58:28.731Z"
       }
     ],
     "retiredPlayers": [],

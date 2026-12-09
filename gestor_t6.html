@@ -515,8 +515,16 @@ function renderTiles(){
     tile('Tesorería',fmt(e.treasury),e.treasury<0?'neg':'')+tile('Coste equipo',fmt(e.teamCost))+tile('Valor equipo',fmt(e.teamValue));
 }
 
+/* Dorsales: siempre las líneas 1-11 (la vacía queda vacía, sin agrupar); dorsales fuera de 1-11 van después */
+function slotRows(players){
+  const by=new Map(); players.forEach(p=>{ if(!by.has(p.num)) by.set(p.num,p); });
+  const out=[]; for(let n=1;n<=11;n++) out.push({slot:n,p:by.get(n)||null});
+  [...by.values()].filter(p=>!(p.num>=1&&p.num<=11)).sort((a,b)=>(a.num-b.num)).forEach(p=>out.push({slot:p.num,p}));
+  return out;
+}
 function renderRoster(){
-  const rows=state.data.players.map(tp=>{
+  const rows=slotRows(state.data.players).map(({slot,p:tp})=>{
+    if(!tp) return `<tr class="emptyrow"><td class="num">${slot}</td><td colspan="${13+STAT_COLS.length}" class="race"></td></tr>`;
     const lp=leaguePlayer(tp.num), s=lp.statistics, out=lp.status==='missNextGame', nImp=skillCount(lp);
     const gained=new Set((lp.progression.improvements||[]).filter(i=>i.skill).map(i=>normTxt(i.skill)));
     const skills=(tp.skills||[]).map(k=>gained.has(normTxt(k))?`<span class="newsk">${esc(k)}</span>`:esc(k)).join(', ');
@@ -2016,12 +2024,12 @@ async function makeSheetPdf(d,e,logo){
   const xs=[]; let acc=M; cols.forEach(c=>{ xs.push(acc); acc+=c[1]; });
   cols.forEach((c,i)=>cell(xs[i],y,c[1],8,{fill:DK,text:c[0],size:i===9||i===20||i===22||i===23?5.2:6,bold:true,color:WH}));
   y+=8;
-  const n=Math.max(11,d.players.length), rowH=Math.min(10.2,112/n);
+  const slots=slotRows(d.players), n=slots.length, rowH=Math.min(10.2,112/n);
   const lpOf=num=>l.players.find(p=>p.num===num);
   for(let r=0;r<n;r++){
-    const p=d.players[r], lp=p&&lpOf(p.num);
+    const p=slots[r].p, lp=p&&lpOf(p.num);
     if(!p){
-      cols.forEach((c,i)=>cell(xs[i],y,c[1],rowH,{fill:i===0?DK:(i===22?BL:null),text:i===0?String(r+1):'',color:WH,bold:true,size:6.5}));
+      cols.forEach((c,i)=>cell(xs[i],y,c[1],rowH,{fill:i===0?DK:(i===22?BL:null),text:i===0?String(slots[r].slot):'',color:WH,bold:true,size:6.5}));
       y+=rowH; continue;
     }
     const {key,rest}=sheetSplitSkills(p);

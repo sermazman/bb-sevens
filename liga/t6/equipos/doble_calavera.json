@@ -187,7 +187,8 @@
       "av": "8+",
       "skills": [
         "Animosidad (Goblin)",
-        "Skaven - Linea"
+        "Skaven - Linea",
+        "Placar"
       ]
     }
   ],
@@ -397,8 +398,8 @@
         "num": 7,
         "price": 40000,
         "progression": {
-          "sppTotal": 4,
-          "sppUnspent": 4,
+          "sppTotal": 8,
+          "sppUnspent": 8,
           "improvements": [
             {
               "matchId": "T6-J02",
@@ -420,7 +421,7 @@
           "lightInjuries": 0,
           "seriousInjuries": 0,
           "deaths": 0,
-          "mvp": 1
+          "mvp": 2
         },
         "injuries": [],
         "status": "active"
@@ -451,9 +452,26 @@
         "num": 9,
         "price": 50000,
         "progression": {
-          "sppTotal": 0,
-          "sppUnspent": 0,
-          "improvements": []
+          "sppTotal": 2,
+          "sppUnspent": 2,
+          "improvements": [
+            {
+              "matchId": "T6-J03",
+              "order": 1,
+              "category": "primary",
+              "selection": "chosen",
+              "skill": "Placar",
+              "sppCost": 0,
+              "valueExtra": 10000
+            }
+          ],
+          "draftPayments": [
+            {
+              "matchId": "T6-J03",
+              "paid": 60000,
+              "valueExtra": 15000
+            }
+          ]
         },
         "statistics": {
           "sprints": 0,
@@ -462,7 +480,7 @@
           "deflections": 0,
           "interceptions": 0,
           "lightInjuries": 0,
-          "seriousInjuries": 0,
+          "seriousInjuries": 1,
           "deaths": 0,
           "mvp": 0
         },
@@ -654,6 +672,85 @@
         ],
         "notes": "Duro partido, muy controlado por ambas partes. Unos Orcos muy duros con sus dos Goblins aguantaron bien a un equipo ágil y potente como Underworld con su Rata Ogro de FU5",
         "registeredAt": "2026-12-01T07:14:44.823Z"
+      },
+      {
+        "id": "T6-J03",
+        "round": 3,
+        "homeAway": "home",
+        "opponent": {
+          "teamId": "magritta_conquerors",
+          "teamName": "MAGRITTA CONQUERORS",
+          "race": "Old World Alliance"
+        },
+        "result": {
+          "teamScore": 0,
+          "opponentScore": 3,
+          "outcome": "loss"
+        },
+        "statistics": {
+          "lightInjuriesFor": 0,
+          "lightInjuriesAgainst": 0,
+          "seriousInjuriesFor": 1,
+          "seriousInjuriesAgainst": 0,
+          "deathsFor": 0,
+          "deathsAgainst": 0,
+          "sentOffFor": 0,
+          "sentOffAgainst": 0,
+          "skullsFor": 0,
+          "skullsAgainst": 0,
+          "onesFor": 0,
+          "onesAgainst": 0
+        },
+        "dedicatedFansGained": 0,
+        "treasurySpent": 0,
+        "earnings": 50000,
+        "leaguePoints": 0,
+        "playerEvents": [
+          {
+            "num": 7,
+            "name": "ALIEN",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 1,
+            "injurySuffered": "none",
+            "sppEarned": 4
+          },
+          {
+            "num": 9,
+            "name": "RATITO",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 1,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 2,
+            "improvements": [
+              {
+                "order": 1,
+                "category": "primary",
+                "selection": "chosen",
+                "skill": "Placar",
+                "sppCost": 0,
+                "valueExtra": 10000
+              }
+            ],
+            "draft": "paidValue",
+            "valuePaid": 60000
+          }
+        ],
+        "notes": "",
+        "registeredAt": "2026-12-09T13:36:47.459Z"
       }
     ],
     "retiredPlayers": [],

@@ -132,7 +132,8 @@
         "Golper Mortífero",
         "Provocar",
         "Tembloroso",
-        "Defensor - Orc"
+        "Defensor - Orc",
+        "Manos seguras"
       ]
     },
     {
@@ -263,10 +264,10 @@
           {
             "type": "seriousInjury",
             "matchId": "T6-J02",
-            "missNextGame": true
+            "missNextGame": false
           }
         ],
-        "status": "missNextGame"
+        "status": "active"
       },
       {
         "num": 2,
@@ -304,8 +305,8 @@
         "num": 3,
         "price": 95000,
         "progression": {
-          "sppTotal": 4,
-          "sppUnspent": 4,
+          "sppTotal": 8,
+          "sppUnspent": 8,
           "improvements": []
         },
         "statistics": {
@@ -315,8 +316,8 @@
           "deflections": 0,
           "interceptions": 0,
           "lightInjuries": 0,
-          "seriousInjuries": 0,
-          "deaths": 0,
+          "seriousInjuries": 1,
+          "deaths": 1,
           "mvp": 1
         },
         "injuries": [],
@@ -326,14 +327,14 @@
         "num": 4,
         "price": 85000,
         "progression": {
-          "sppTotal": 0,
-          "sppUnspent": 0,
+          "sppTotal": 3,
+          "sppUnspent": 3,
           "improvements": []
         },
         "statistics": {
           "sprints": 0,
           "passes": 0,
-          "touchdowns": 0,
+          "touchdowns": 1,
           "deflections": 0,
           "interceptions": 0,
           "lightInjuries": 0,
@@ -383,9 +384,19 @@
         "num": 7,
         "price": 95000,
         "progression": {
-          "sppTotal": 0,
-          "sppUnspent": 0,
-          "improvements": []
+          "sppTotal": 4,
+          "sppUnspent": 4,
+          "improvements": [
+            {
+              "matchId": "T6-J03",
+              "order": 1,
+              "category": "primary",
+              "selection": "chosen",
+              "skill": "Manos seguras",
+              "sppCost": 0,
+              "valueExtra": 10000
+            }
+          ]
         },
         "statistics": {
           "sprints": 0,
@@ -396,7 +407,7 @@
           "lightInjuries": 0,
           "seriousInjuries": 0,
           "deaths": 0,
-          "mvp": 0
+          "mvp": 1
         },
         "injuries": [],
         "status": "active"
@@ -420,7 +431,13 @@
           "deaths": 0,
           "mvp": 0
         },
-        "injuries": [],
+        "injuries": [
+          {
+            "type": "lightInjury",
+            "matchId": "T6-J03",
+            "missNextGame": false
+          }
+        ],
         "status": "active"
       },
       {
@@ -446,6 +463,11 @@
           {
             "type": "lightInjury",
             "matchId": "T6-J02",
+            "missNextGame": false
+          },
+          {
+            "type": "lightInjury",
+            "matchId": "T6-J03",
             "missNextGame": false
           }
         ],
@@ -669,6 +691,128 @@
         ],
         "notes": "Duro partido, muy controlado por ambas partes. Unos Orcos muy duros con sus dos Goblins aguantaron bien a un equipo ágil y potente como Underworld con su Rata Ogro de FU5",
         "registeredAt": "2026-12-01T07:14:44.823Z"
+      },
+      {
+        "id": "T6-J03",
+        "round": 3,
+        "homeAway": "away",
+        "opponent": {
+          "teamId": "cometuetanos",
+          "teamName": "COMETUETANOS",
+          "race": "Orcs"
+        },
+        "result": {
+          "teamScore": 1,
+          "opponentScore": 2,
+          "outcome": "loss"
+        },
+        "statistics": {
+          "lightInjuriesFor": 0,
+          "lightInjuriesAgainst": 2,
+          "seriousInjuriesFor": 1,
+          "seriousInjuriesAgainst": 0,
+          "deathsFor": 0,
+          "deathsAgainst": 0,
+          "sentOffFor": 0,
+          "sentOffAgainst": 0,
+          "skullsFor": 1,
+          "skullsAgainst": 1,
+          "onesFor": 0,
+          "onesAgainst": 1
+        },
+        "dedicatedFansGained": 0,
+        "treasurySpent": 0,
+        "earnings": 45000,
+        "leaguePoints": 0,
+        "playerEvents": [
+          {
+            "num": 3,
+            "name": "KASIYESO",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 1,
+            "deaths": 1,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 4
+          },
+          {
+            "num": 4,
+            "name": "DURACELL",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 1,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 3
+          },
+          {
+            "num": 7,
+            "name": "IL MURO",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 1,
+            "injurySuffered": "none",
+            "sppEarned": 4,
+            "improvements": [
+              {
+                "order": 1,
+                "category": "primary",
+                "selection": "chosen",
+                "skill": "Manos seguras",
+                "sppCost": 0,
+                "valueExtra": 10000
+              }
+            ]
+          },
+          {
+            "num": 8,
+            "name": "FLO",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "lightInjury",
+            "sppEarned": 0
+          },
+          {
+            "num": 9,
+            "name": "PPY",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "lightInjury",
+            "sppEarned": 0
+          }
+        ],
+        "notes": "",
+        "registeredAt": "2026-12-09T13:27:28.921Z"
       }
     ],
     "retiredPlayers": [

@@ -52,7 +52,8 @@
         "Golper Mortífero",
         "Provocar",
         "Tembloroso",
-        "Defensor - Orc"
+        "Defensor - Orc",
+        "Odio (Orc)"
       ]
     },
     {
@@ -70,22 +71,6 @@
         "Provocar",
         "Tembloroso",
         "Defensor - Orc"
-      ]
-    },
-    {
-      "num": 3,
-      "name": "APLASTADOR",
-      "position": "Blitzer",
-      "ma": 6,
-      "st": 3,
-      "ag": "3+",
-      "pa": "4+",
-      "av": "10+",
-      "skills": [
-        "Placar",
-        "Abrirse paso",
-        "CAP: PROFESIONAL",
-        "Blitzer - Orc"
       ]
     },
     {
@@ -120,20 +105,6 @@
       ]
     },
     {
-      "num": 6,
-      "name": "BRUTUS",
-      "position": "Lineman",
-      "ma": 4,
-      "st": 3,
-      "ag": "3+",
-      "pa": "4+",
-      "av": "10+",
-      "skills": [
-        "Veterano",
-        "Linea - Orc"
-      ]
-    },
-    {
       "num": 7,
       "name": "RAJATRIPAS II",
       "position": "Lineman",
@@ -160,11 +131,6 @@
       "row": 0
     },
     {
-      "num": 3,
-      "col": 1,
-      "row": 0
-    },
-    {
       "num": 4,
       "col": 9,
       "row": 0
@@ -172,11 +138,6 @@
     {
       "num": 5,
       "col": 5,
-      "row": 0
-    },
-    {
-      "num": 6,
-      "col": 6,
       "row": 0
     }
   ],
@@ -222,8 +183,15 @@
           "deaths": 0,
           "mvp": 0
         },
-        "injuries": [],
-        "status": "active"
+        "injuries": [
+          {
+            "type": "seriousInjury",
+            "matchId": "T6-J03",
+            "missNextGame": true,
+            "hatred": "Orc"
+          }
+        ],
+        "status": "missNextGame"
       },
       {
         "num": 2,
@@ -248,33 +216,11 @@
         "status": "active"
       },
       {
-        "num": 3,
-        "price": 85000,
-        "progression": {
-          "sppTotal": 0,
-          "sppUnspent": 0,
-          "improvements": []
-        },
-        "statistics": {
-          "sprints": 0,
-          "passes": 0,
-          "touchdowns": 0,
-          "deflections": 0,
-          "interceptions": 0,
-          "lightInjuries": 0,
-          "seriousInjuries": 0,
-          "deaths": 0,
-          "mvp": 0
-        },
-        "injuries": [],
-        "status": "active"
-      },
-      {
         "num": 4,
         "price": 85000,
         "progression": {
-          "sppTotal": 7,
-          "sppUnspent": 7,
+          "sppTotal": 9,
+          "sppUnspent": 9,
           "improvements": []
         },
         "statistics": {
@@ -283,7 +229,7 @@
           "touchdowns": 1,
           "deflections": 0,
           "interceptions": 0,
-          "lightInjuries": 0,
+          "lightInjuries": 1,
           "seriousInjuries": 0,
           "deaths": 0,
           "mvp": 1
@@ -295,42 +241,20 @@
         "num": 5,
         "price": 40000,
         "progression": {
-          "sppTotal": 0,
-          "sppUnspent": 0,
+          "sppTotal": 9,
+          "sppUnspent": 9,
           "improvements": []
         },
         "statistics": {
           "sprints": 0,
           "passes": 0,
-          "touchdowns": 0,
+          "touchdowns": 1,
           "deflections": 0,
           "interceptions": 0,
-          "lightInjuries": 0,
+          "lightInjuries": 1,
           "seriousInjuries": 0,
           "deaths": 0,
-          "mvp": 0
-        },
-        "injuries": [],
-        "status": "active"
-      },
-      {
-        "num": 6,
-        "price": 50000,
-        "progression": {
-          "sppTotal": 0,
-          "sppUnspent": 0,
-          "improvements": []
-        },
-        "statistics": {
-          "sprints": 0,
-          "passes": 0,
-          "touchdowns": 0,
-          "deflections": 0,
-          "interceptions": 0,
-          "lightInjuries": 0,
-          "seriousInjuries": 0,
-          "deaths": 0,
-          "mvp": 0
+          "mvp": 1
         },
         "injuries": [],
         "status": "active"
@@ -554,6 +478,133 @@
         ],
         "notes": "",
         "registeredAt": "2026-12-01T11:25:21.729Z"
+      },
+      {
+        "id": "T6-J03",
+        "round": 3,
+        "homeAway": "home",
+        "opponent": {
+          "teamId": "euskeras_orc_team",
+          "teamName": "EUSKERAS ORC TEAM",
+          "race": "Orcs"
+        },
+        "result": {
+          "teamScore": 2,
+          "opponentScore": 1,
+          "outcome": "win"
+        },
+        "statistics": {
+          "lightInjuriesFor": 2,
+          "lightInjuriesAgainst": 0,
+          "seriousInjuriesFor": 0,
+          "seriousInjuriesAgainst": 1,
+          "deathsFor": 0,
+          "deathsAgainst": 0,
+          "sentOffFor": 0,
+          "sentOffAgainst": 0,
+          "skullsFor": 1,
+          "skullsAgainst": 1,
+          "onesFor": 1,
+          "onesAgainst": 0
+        },
+        "dedicatedFansGained": 1,
+        "treasurySpent": 0,
+        "earnings": 55000,
+        "leaguePoints": 0,
+        "playerEvents": [
+          {
+            "num": 1,
+            "name": "ROMPEHUESOS",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "seriousInjury",
+            "hatred": "Orc",
+            "sppEarned": 0
+          },
+          {
+            "num": 3,
+            "name": "APLASTADOR",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 1,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "dead",
+            "killerNum": 3,
+            "killerName": "KASIYESO",
+            "sppEarned": 3
+          },
+          {
+            "num": 4,
+            "name": "MACHACADOR",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 1,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 2
+          },
+          {
+            "num": 5,
+            "name": "EL GATO VOLADOR",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 1,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 1,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 1,
+            "injurySuffered": "none",
+            "sppEarned": 9
+          },
+          {
+            "num": 6,
+            "name": "BRUTUS",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 0,
+            "improvements": [
+              {
+                "order": 1,
+                "category": "primary",
+                "selection": "chosen",
+                "skill": "Placar",
+                "sppCost": 0,
+                "valueExtra": 10000
+              }
+            ],
+            "draft": "drafted",
+            "draftValue": "2+"
+          }
+        ],
+        "notes": "",
+        "registeredAt": "2026-12-09T13:27:28.921Z"
       }
     ],
     "retiredPlayers": [
@@ -603,6 +654,103 @@
           "mvp": 0
         },
         "injuries": []
+      },
+      {
+        "num": 6,
+        "name": "BRUTUS",
+        "position": "Lineman",
+        "reason": "drafted",
+        "draftValue": "2+",
+        "retiredAtMatch": "T6-J03",
+        "attributes": {
+          "ma": 4,
+          "st": 3,
+          "ag": "3+",
+          "pa": "4+",
+          "av": "10+"
+        },
+        "skills": [
+          "Veterano",
+          "Linea - Orc",
+          "Placar"
+        ],
+        "price": 50000,
+        "progression": {
+          "sppTotal": 0,
+          "sppUnspent": 0,
+          "improvements": [
+            {
+              "matchId": "T6-J03",
+              "order": 1,
+              "category": "primary",
+              "selection": "chosen",
+              "skill": "Placar",
+              "sppCost": 0,
+              "valueExtra": 10000
+            }
+          ]
+        },
+        "statistics": {
+          "sprints": 0,
+          "passes": 0,
+          "touchdowns": 0,
+          "deflections": 0,
+          "interceptions": 0,
+          "lightInjuries": 0,
+          "seriousInjuries": 0,
+          "deaths": 0,
+          "mvp": 0
+        },
+        "injuries": []
+      },
+      {
+        "num": 3,
+        "name": "APLASTADOR",
+        "position": "Blitzer",
+        "reason": "dead",
+        "retiredAtMatch": "T6-J03",
+        "killedBy": {
+          "team": "EUSKERAS ORC TEAM",
+          "num": 3,
+          "name": "KASIYESO"
+        },
+        "attributes": {
+          "ma": 6,
+          "st": 3,
+          "ag": "3+",
+          "pa": "4+",
+          "av": "10+"
+        },
+        "skills": [
+          "Placar",
+          "Abrirse paso",
+          "CAP: PROFESIONAL",
+          "Blitzer - Orc"
+        ],
+        "price": 85000,
+        "progression": {
+          "sppTotal": 3,
+          "sppUnspent": 3,
+          "improvements": []
+        },
+        "statistics": {
+          "sprints": 0,
+          "passes": 0,
+          "touchdowns": 1,
+          "deflections": 0,
+          "interceptions": 0,
+          "lightInjuries": 0,
+          "seriousInjuries": 0,
+          "deaths": 0,
+          "mvp": 0
+        },
+        "injuries": [
+          {
+            "type": "dead",
+            "matchId": "T6-J03",
+            "missNextGame": false
+          }
+        ]
       }
     ],
     "logo": "cometuetanos.png"

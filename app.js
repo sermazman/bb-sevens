@@ -2090,7 +2090,7 @@ const INC_ITEMS = [
   { key:'cheerleaders', name:'Animadoras temporales',            max:2, cost:15000,  icon:'animadora.png' },
   { key:'assistants',   name:'Ayudantes a tiempo parcial',       max:2, cost:15000,  icon:'ayudante_entrenador.png' },
   { key:'keg',          name:'Barriles de cerveza Estrella Blitzer', max:2, cost:50000, icon:'barril.png' },
-  { key:'prayers',      name:'Plegarias a Nuffle',               max:2, cost:25000, icon:'nuffle.png' },
+  { key:'prayers',      name:'Plegarias a Nuffle',               max:3, cost:25000, icon:'nuffle.png' },
   { key:'rerolls',      name:'Entrenamientos adicionales',       max:6, cost:125000, icon:'reroll.png' },
   { key:'bribes',       name:'Sobornos',                         max:2, cost:100000, discount:{ rule:'corrupt', cost:50000 }, icon:'soborno.png' },
   { key:'apothecary',   name:'Apotecario errante',               max:1, cost:100000, need:'apoth',   needTxt:'solo equipos que puedan contratar Apotecario', icon:'apotecario.png' },
@@ -3832,6 +3832,8 @@ function getActionMenuOptionsBase(p){
     if(canMasticar(p)){
       opts.push({ icon:'🦷', label:'Levantar/Masticar', fn:'actionMenuStandMasticar' });
     }
+    if(hasMirada(p)) opts.push({ icon:'👁️', label:'Levantar/Mirada', fn:'actionMenuStandMirada' });
+    if(hasPatadaDespeje(p) && !despejeUsedByTeam[p.team]) opts.push({ icon:'🦶', label:'Levantar/Patada de despeje', fn:'actionMenuStandDespeje' });
     if(playerHasSkill(p, 'en pie de un salto', 'jump up')){
       opts.push({ icon:'🤸', label:'Salto+Placar', fn:'actionMenuJumpUp' });
     }
@@ -4090,6 +4092,21 @@ function actionMenuStandMove(){
   const p = players.find(x=>x.id===id);
   if(!p) return;
   selected = id;
+  runTraitCheckThen(p, 'standmove');
+}
+
+function actionMenuStandMirada(){
+  const id = pendingActionMenuPlayer; closeActionMenu();
+  const p = players.find(x=>x.id===id); if(!p) return;
+  p.miradaDeclared = true; selected = id;
+  log('👁️ ' + p.name + ' declara Mirada hipnótica levantándose (no gasta el Blitz del equipo).');
+  runTraitCheckThen(p, 'standmove');
+}
+function actionMenuStandDespeje(){
+  const id = pendingActionMenuPlayer; closeActionMenu();
+  const p = players.find(x=>x.id===id); if(!p) return;
+  selected = id; despejeUsedByTeam[p.team] = true; p.despejeDeclared = true;
+  log('🦶 ' + teamName(p.team) + ' declara su Patada de despeje de este turno (' + p.name + ', levantándose).');
   runTraitCheckThen(p, 'standmove');
 }
 
@@ -5064,7 +5081,7 @@ function refreshBlockSkillUi(){
   if(!btn || !note) return;
   const attacker = activeBlock ? players.find(x=>x.id===activeBlock.attackerId) : null;
   const hasBoth = currentBlockDiceIndices.some(i=>BLOCK_OUTCOME_KINDS[i]==='bothDown');
-  const avail = !!(attacker && blockDiceRolled && !blockChoiceReleased && !activeBlock.isBlitz && playerHasSkill(attacker, 'luchador', 'brawler') && !luchadorUsed && hasBoth);
+  const avail = !!(attacker && blockDiceRolled && !blockChoiceReleased && !activeBlock.isBlitz && playerHasSkill(attacker, 'luchador', 'brawler') && !luchadorUsed && !attacker.luchadorAct && hasBoth);
   btn.style.display = avail ? 'block' : 'none';
   note.style.display = avail ? 'block' : 'none';
   if(avail){
@@ -5077,7 +5094,7 @@ function refreshBlockSkillUi(){
 function useLuchador(){
   if(luchadorUsed || !activeBlock || !blockDiceRolled || blockChoiceReleased) return;
   const attacker = players.find(x=>x.id===activeBlock.attackerId);
-  if(!attacker || activeBlock.isBlitz || !playerHasSkill(attacker, 'luchador', 'brawler')) return;
+  if(!attacker || activeBlock.isBlitz || attacker.luchadorAct || !playerHasSkill(attacker, 'luchador', 'brawler')) return;
   if(luchadorPickMode){ luchadorPickMode = false; renderBlockDice(currentBlockDiceIndices); broadcastState(); return; }
   const idxs = [];
   currentBlockDiceIndices.forEach((v,i)=>{ if(BLOCK_OUTCOME_KINDS[v]==='bothDown') idxs.push(i); });
@@ -5093,7 +5110,7 @@ function luchadorRerollDie(i){
   const oldFace = BLOCK_FACES[currentBlockDiceIndices[i]];
   const newIdx = Math.floor(Math.random()*6);
   currentBlockDiceIndices[i] = newIdx;
-  luchadorUsed = true; luchadorPickMode = false;
+  luchadorUsed = true; luchadorPickMode = false; if(attacker) attacker.luchadorAct = true;
   log('💪 Luchador' + (attacker ? ' (' + attacker.name + ')' : '') + ': dado repetido — ' + oldFace + ' → ' + BLOCK_FACES[newIdx] + '.');
   renderBlockDice(currentBlockDiceIndices);
   broadcastState();
@@ -5207,8 +5224,8 @@ function resolveBothDownFall(attacker, defender, isBlitz, forcejearUsed){
     return;
   }
 
-  const atkHasTackle = playerHasSkill(attacker, 'placar', 'tackle');
-  const defHasTackle = playerHasSkill(defender, 'placar', 'tackle');
+  const atkHasTackle = activeSkill(attacker, 'placar', 'tackle');
+  const defHasTackle = activeSkill(defender, 'placar', 'tackle');
   let attackerFalls = !atkHasTackle;
   let defenderFalls = !defHasTackle;
 
@@ -5377,7 +5394,7 @@ function applyBlockOutcomeConfirmed(kind){
 
   if(defender.rooted){
     log('🌳 ' + defender.name + ' está Echando raíces — no puede ser empujado, se queda en su casilla.');
-    if(kind==='pow' || (kind==='stumble' && !playerHasSkill(defender, 'esquiva', 'dodge'))){
+    if(kind==='pow' || (kind==='stumble' && !activeSkill(defender, 'esquiva', 'dodge'))){
       defender.condition = 'tumbado'; defender.rooted = false;
       queueBallDropIfCarrier(defender.id, defender.row, defender.col);
       renderRosters(); renderPitch(); renderSelInfo();
@@ -5571,7 +5588,7 @@ function standFirmStays(attacker, defender, kind, isBlitz){
   let fallKind = null;
   if(kind==='pow'){ fallKind = 'pow'; }
   else if(kind==='stumble'){
-    if(playerHasSkill(defender, 'esquiva', 'dodge') && !playerHasSkill(attacker, 'placaje defensivo', 'defensive tackle')){
+    if(activeSkill(defender, 'esquiva', 'dodge') && !playerHasSkill(attacker, 'placaje defensivo', 'defensive tackle')){
       log('🤸 ' + defender.name + ' tiene Esquiva — el Desequilibrado no le derriba.');
     } else {
       fallKind = 'pow';
@@ -5678,7 +5695,7 @@ function resolvePush(r,c){
     if(originalPlayer && playerHasSkill(originalPlayer, 'esquiva', 'dodge') && attacker && playerHasSkill(attacker, 'placaje defensivo', 'defensive tackle')){
       effectiveFallKind = 'pow';
       log('⛔ ' + attacker.name + ' tiene PLACAJE DEFENSIVO — ' + originalPlayer.name + ' no puede usar Esquiva: el Desequilibrado se trata como un POW.');
-    } else if(originalPlayer && playerHasSkill(originalPlayer, 'esquiva', 'dodge')){
+    } else if(originalPlayer && activeSkill(originalPlayer, 'esquiva', 'dodge')){
       log('🤸 ' + originalPlayer.name + ' tiene Esquiva — el Desequilibrado se trata como un simple empujón, no cae.');
     } else {
       effectiveFallKind = 'pow';
@@ -5861,7 +5878,7 @@ function secureTheBall(){
 function openSecureBallRoll(p){
   pendingSecureBall = { playerId: p.id };
   secureBallRerollUsed = false;
-  document.getElementById('secureBallText').textContent = `${p.name} intenta Asegurar el Balón — necesita 2+ (solo falla con un 1). Tirad D6.`;
+  document.getElementById('secureBallText').textContent = `${p.name} intenta Asegurar el Balón — necesita 2+ (solo falla con un 1; con Lluvioso 3+). Tirad D6.`;
   document.getElementById('secureBallDie').textContent = '–';
   document.getElementById('secureBallResultText').textContent = '';
   document.getElementById('secureBallResultText').className = 'check-result';
@@ -5877,9 +5894,13 @@ function rollSecureBallDie(){
   const r = Math.floor(Math.random()*6)+1;
   document.getElementById('secureBallDie').textContent = r;
   const p = players.find(x=>x.id===pendingSecureBall.playerId);
-  const success = r>=2;
+  const mg = playerHasSkill(p, 'mano grande', 'big hand');
+  const rain = (weatherKind()==='lluvia' && !mg) ? 1 : 0;
+  const arms = playerHasSkill(p, 'brazos adicionales', 'extra arms') ? 1 : 0;
+  const need = 2 + rain - arms;
+  const success = (r!==1) && (r===6 || r>=need);
   pendingSecureBall.lastSuccess = success;
-  log('🎲 Asegurar el Balón: tirada ' + r + ' → ' + (success?'CONSEGUIDO':'FALLADO'));
+  log('🎲 Asegurar el Balón: tirada ' + r + (rain||arms ? ' (necesita ' + Math.max(2,need) + '+' + (rain ? ', -1 Lluvioso' : '') + (arms ? ', +1 Brazos adicionales' : '') + ')' : '') + ' → ' + (success?'CONSEGUIDO':'FALLADO'));
   checkActionButtons('secureBall', success, p);
   broadcastState();
 }
@@ -5948,6 +5969,9 @@ function playerHasSkill(p, ...keywords){
   const lower = p.skills.map(normalizeSkillText);
   return keywords.some(k => { const nk = normalizeSkillText(k); return lower.some(s => s.includes(nk)); });
 }
+
+// Habilidad ACTIVA: no funciona si el jugador está Distraído (FAQ nov-2026)
+function activeSkill(p, ...keywords){ return playerHasSkill(p, ...keywords) && !(p && p.condition==='despistado'); }
 
 function checkEquilibrioFirme(p){
   if(!p || !playerHasSkill(p, 'equilibrio firme', 'sure feet')) return false;
@@ -6053,10 +6077,10 @@ function closeTraitCheckModal(){
     return;
   }
 
-  applyTraitFailure(p, info.trait);
+  applyTraitFailure(p, info.trait, info.actionLabel);
 }
 
-function applyTraitFailure(p, trait){
+function applyTraitFailure(p, trait, actionLabel){
   const wasTumbado = (p.condition==='tumbado');
   if(trait==='stupid' || trait==='reallyStupid'){
     if(!wasTumbado) p.condition = 'despistado';
@@ -6098,7 +6122,7 @@ function applyTraitFailure(p, trait){
     }
     p.activated = true;
     selected = null; declaredAction = null;
-    pendingFerocityAttack = { attackerId: p.id };
+    pendingFerocityAttack = { attackerId: p.id, label: actionLabel || null };
     log('🐗 ' + p.name + ' falla Ferocidad Animal — elegid a qué compañero adyacente ataca (click en él).');
     updateStatus(p.name + ' ataca a un compañero — click en el compañero adyacente elegido.');
     renderRosters(); renderPitch(); renderSelInfo();
@@ -6751,6 +6775,8 @@ function handleDecision(d, key){
     case 'saboAsk':    return saboAnswer(d, key);
     case 'planeoAsk':  return planeoAnswer(d, key);
     case 'planeoSide': return planeoSide(d.data, key);
+    case 'foulAssist': { const f2 = players.find(x=>x.id===d.data.fid), t2 = players.find(x=>x.id===d.data.tid); if(f2 && t2) startFoulOn(f2, t2, key==='use'); return; }
+    case 'hawkAsk': return hawkAnswer(d.data, key);
     case 'squigMate': return squigMateAnswer(d.data, key);
     case 'vomitBlitz': return vomitBlitzChosen(d.data, key);
     case 'miradaAsk': return miradaAskAnswer(d.data, key);
@@ -7139,7 +7165,7 @@ function chainEnter(p, tr, tc){
   if(tr<0 || tr>=ROWS || tc<0 || tc>=COLS){
     log('🏟️ ' + p.name + ' sale del campo arrastrado por la bola: el público puede herirle.');
     if(ball.carrierId===p.id) queueBallDropIfCarrier(p.id, p.row, p.col, tr, tc);
-    p.onPitch = false; p.row = null; p.col = null; p.rooted = false;
+    p.onPitch = false; p.row = null; p.col = null; p.rooted = false; p.chainOut = true;
     markTurnover(p.name + ' sale del campo');
     renderPitch(); renderRosters(); renderSelInfo(); broadcastState();
     openInjuryDirect(p);
@@ -7422,7 +7448,7 @@ function trickPick(r,c){
   if(!trickCellFree(r,c)){ updateStatus('🎭 Embustero: pulsa una casilla marcada con ✔.'); return; }
   const def = players.find(x=>x.id===st.defenderId); if(!def) return;
   const wasCarrier = ball.carrierId===def.id;
-  def.row = r; def.col = c;
+  def.row = r; def.col = c; def.masticadoBy = null;   // FAQ: Embustero quita la condición Masticado
   if(wasCarrier){ ball.row = r; ball.col = c; }
   log('🎭 EMBUSTERO: ' + def.name + ' reaparece en la casilla (fila ' + (r+1) + ', col ' + (c+1) + ') junto al atacante.');
   renderPitch(); renderRosters(); renderSelInfo();
@@ -7589,6 +7615,14 @@ function saboAnswer(d, key){
   delete golpeMortiferoMap[p.id]; p.sabotAsked = false;
   applyInjuryOutcome(p, 'ko');
   const wasCarrier = ball.carrierId===att.id;
+  if(hasChain(att)){
+    log('⛓️ ' + att.name + ' tiene Bola con cadena: es retirado del campo y queda Inconsciente automáticamente (sin tirada de Armadura ni de Heridas).');
+    const ar = att.row, ac = att.col;
+    applyInjuryOutcome(att, 'ko');
+    if(wasCarrier){ dropBallAndBounce({ r:ar, c:ac, playerId:att.id, exitR:null, exitC:null }); markTurnover('el saboteador hace explotar a ' + att.name + ' con el balón'); bloodTurnoverArmed = true; }
+    renderRosters(); renderPitch(); renderSelInfo(); broadcastState();
+    return;
+  }
   att.condition = 'tumbado'; att.rooted = false;
   queueBallDropIfCarrier(att.id, att.row, att.col);
   if(wasCarrier) markTurnover('el saboteador hace explotar a ' + att.name + ' con el balón');
@@ -7658,6 +7692,7 @@ function miradaAskAnswer(d, key){
   if(a && t) startMiradaOn(a, t);
 }
 function startSierraOn(a, t, isBlitz){
+  carreraArm(a);
   a.activated = true; selected = null; declaredAction = null; blitzActivePlayer = null; blockTargeting = null;
   const d = rollDieN(6);
   if(d>=2){
@@ -7853,6 +7888,13 @@ function squigMateAnswer(d, key){
 let squigQ = 0;
 setInterval(()=>{ try{
   if(phase!=='live' || pendingDecision || !carreraQuiet()){ squigQ = 0; return; }
+  const fr = players.find(x=>x.ferResume && x.team===state.active);
+  if(fr && isCarreraActor(fr.team) && ++squigQ>=2){
+    squigQ = 0; const lab = fr.ferResume; fr.ferResume = null;
+    if(fr.onPitch && fr.condition==='standing'){ log('🐗 ' + fr.name + ' continúa su activación (' + lab + ').'); fr.activated = false; proceedDeclaredAction(fr, lab); }
+    return;
+  }
+  if(fr) return;
   const p = players.find(x=>x.squigMenu && x.team===state.active);
   if(!p || !isCarreraActor(p.team)) return;
   if(++squigQ<2) return; squigQ = 0;
@@ -7962,15 +8004,17 @@ function resolveThrowOutcome(thrower, outcome, pr){
   let sc, penalty = 0;
   const kick = !!(st && st.kick);
   thrower.kickDeclared = false;
-  if(outcome==='preciso' && hasOjoHalcon(thrower)){
-    log('🦅 OJO DE HALCÓN: lanzamiento soberbio — ' + thrown.name + ' no se escora y aterriza en la casilla objetivo.');
-    sc = { r: pr.targetR, c: pr.targetC, outOfBounds:false };
-  } else if(outcome==='preciso'){
-    log('🤾 LANZAMIENTO SOBERBIO: ' + thrown.name + ' se escora (3) desde la casilla objetivo antes de aterrizar.');
-    sc = scatterFrom(pr.targetR, pr.targetC, 3);
+  let hawkSteps = 0, hawkR = null, hawkC = null;
+  if(outcome==='preciso'){
+    const hk = hasOjoHalcon(thrower) && !kick;
+    const n = hk ? 2 : 3;
+    log('🤾 LANZAMIENTO SOBERBIO: ' + thrown.name + ' se escora (' + n + ') desde la casilla objetivo antes de aterrizar' + (hk ? ' (Ojo de halcón: 2 en lugar de 3)' : '') + '.');
+    sc = scatterFrom(pr.targetR, pr.targetC, n);
+    if(hk){ hawkSteps = n; hawkR = pr.targetR; hawkC = pr.targetC; }
   } else if(outcome==='impreciso'){
     log('🤾 LANZAMIENTO MEDIOCRE: ' + thrown.name + ' se escora (3) desde la casilla objetivo y le será más difícil aterrizar (-1).');
     penalty = 1; sc = scatterFrom(pr.targetR, pr.targetC, 3);
+    if(hasOjoHalcon(thrower) && !kick){ hawkSteps = 3; hawkR = pr.targetR; hawkC = pr.targetC; }
   } else if(kick){
     log('🦵 ¡PIFIA al chutar! ' + thrown.name + ' recibe de inmediato una tirada de Heridas (Aturdido cuenta como Inconsciente).');
     thrown.condition = 'tumbado'; thrown.rooted = false; thrown.kickInjury = true;
@@ -7981,9 +8025,11 @@ function resolveThrowOutcome(thrower, outcome, pr){
   } else {
     log('🤾 ¡PIFIA! ' + thrown.name + ' es soltado, rebota desde la casilla del lanzador y debe intentar aterrizar (-1).');
     penalty = 1; sc = scatterFrom(thrower.row, thrower.col, 1);
+    if(hasOjoHalcon(thrower) && !kick){ hawkSteps = 1; hawkR = thrower.row; hawkC = thrower.col; }
   }
-  const noScatter = (outcome==='preciso' && hasOjoHalcon(thrower));
+  const noScatter = false;
   const data = { thrownId: thrown.id, throwerId: thrower.id, penalty, wasDown, sc, origR: (outcome==='perdido' ? thrower.row : pr.targetR), origC: (outcome==='perdido' ? thrower.col : pr.targetC) };
+  if(hawkSteps && sc && sc.rolls) data.hawk = { r:hawkR, c:hawkC, steps:hawkSteps, rolls:sc.rolls.slice() };
   if(!noScatter && hasPlanear(thrown)){
     openDecision({ id:'planeoAsk', team:thrown.team, title:'🪂 PLANEAR',
       text: thrown.name + ' puede elegir NO escorarse y planear (plantilla + 1D6 dirección + 1D6 casillas), y entonces podrá repetir el chequeo de Agilidad al aterrizar. ¿Planea?',
@@ -7992,9 +8038,30 @@ function resolveThrowOutcome(thrower, outcome, pr){
   }
   throwFinish(data);
 }
+function hawkAnswer(data, key){
+  const hk = data.hawkDone; data.hawkDone = null;
+  if(hk && key && key.charAt(0)==='r'){
+    const i = parseInt(key.slice(1),10);
+    const pre = hk.rolls.slice(); pre[i] = 0;
+    const thrower = players.find(x=>x.id===data.throwerId);
+    log('🦅 OJO DE HALCÓN: ' + (thrower ? thrower.name : '') + ' repite el desvío ' + (i+1) + '.');
+    // se recalcula la trayectoria completa con el dado repetido (solo se vuelve a tirar el elegido)
+    data.sc = scatterFrom(hk.r, hk.c, hk.steps, pre);
+  }
+  throwFinish(data);
+}
 function throwFinish(data){
   const thrown = players.find(x=>x.id===data.thrownId), thrower = players.find(x=>x.id===data.throwerId);
   if(!thrown || !thrower){ broadcastState(); return; }
+  if(data.hawk){
+    const hk = data.hawk; data.hawk = null; data.hawkDone = hk;
+    const opts = hk.rolls.map((v,i)=>({ key:'r'+i, label:'🦅 Repetir desvío ' + (i+1) + ' (D8=' + v + ')' }));
+    opts.push({ key:'no', label:'No repetir', primary:true });
+    openDecision({ id:'hawkAsk', team:thrower.team, title:'🦅 OJO DE HALCÓN',
+      text: thrower.name + ' puede repetir UNA tirada de escorarse del lanzamiento de ' + thrown.name + '. Tiradas: ' + hk.rolls.map((v,i)=>'#'+(i+1)+'=D8 '+v).join(', ') + '. ¿Repites alguna?',
+      options:opts, cancelKey:'no', data });
+    return;
+  }
   const sc = data.sc, queue = [];
   if(sc.outOfBounds){ thrownLeavesPitch(thrown, thrower, sc.exitR, sc.exitC, sc.fromR, sc.fromC, queue); return; }
   throwLand(thrown, thrower, sc.r, sc.c, data.penalty, queue, false, data.wasDown);
@@ -8009,6 +8076,7 @@ function planeoAnswer(d, key){
 }
 function planeoSide(data, key){
   if(!key){ throwFinish(data); return; }
+  data.hawk = null;
   const thrown = players.find(x=>x.id===data.thrownId), thrower = players.find(x=>x.id===data.throwerId);
   if(!thrown || !thrower){ broadcastState(); return; }
   const info = despejeDirInfo(key);
@@ -8308,8 +8376,16 @@ function crujirTick(){
   broadcastState();
 }
 setInterval(()=>{ try{ crujirTick(); }catch(e){ console.error(e); } }, 650);
-function startFoulOn(fouler, target){
-  const offAssisters = getAssistingPlayers(fouler.team, target.id, fouler.id, 'foulOff');
+function startFoulOn(fouler, target, assistChoice){
+  let offAssisters = getAssistingPlayers(fouler.team, target.id, fouler.id, 'foulOff');
+  // FAQ nov-2026: los apoyos ofensivos de una Falta son opcionales (se decide ANTES de tirar); los defensivos no.
+  if(assistChoice===undefined && offAssisters.length>0 && playerHasSkill(fouler, 'agresor discreto', 'furtivo', 'sneaky git')){
+    openDecision({ id:'foulAssist', team:fouler.team, title:'🥊 APOYOS OFENSIVOS EN LA FALTA',
+      text: fouler.name + ' tiene ' + offAssisters.length + ' apoyo(s) ofensivo(s) (' + joinNames(offAssisters) + '). Puedes elegir NO añadirlos (por ejemplo para evitar la expulsión con un doble). Decídelo antes de tirar la Armadura. Los apoyos defensivos se aplican siempre.',
+      options:[{ key:'use', label:'+' + offAssisters.length + ' (usar los apoyos)', primary:true }, { key:'none', label:'No añadir apoyos ofensivos' }], cancelKey:'use', data:{ fid:fouler.id, tid:target.id } });
+    return;
+  }
+  if(assistChoice===false) offAssisters = [];
   const defAssisters = getAssistingPlayers(target.team, fouler.id, target.id, 'foulDef');
   let modifier = offAssisters.length - defAssisters.length;
   if(hasMotosierra(fouler)){
@@ -8362,7 +8438,9 @@ function resolveFerocityAttack(targetId){
     alert('Ese jugador no es un compañero en pie adyacente válido.');
     return;
   }
+  const ferLabel = pendingFerocityAttack.label;
   pendingFerocityAttack = null;
+  if(ferLabel) attacker.ferResume = ferLabel;   // FAQ nov-2026: puede continuar su activación (si no hay cambio de turno)
   const wasCarrier = ball.carrierId===target.id;
   target.condition = 'tumbado'; target.rooted = false;
   log('🐗 ' + attacker.name + ' ataca a su compañero ' + target.name + ' — Derribado de inmediato.');
@@ -8750,7 +8828,7 @@ function finishPassRoll(raw){
   let outcome;
   if(raw===6) outcome = 'preciso';
   else if(raw===1) outcome = (playerHasSkill(passer, 'pase seguro', 'safe pass') && !pendingPassRoll.throwTeam) ? 'safepass' : 'perdido';
-  else if(modified<=1) outcome = 'perdido';
+  else if(modified<1) outcome = 'perdido';
   else if(modified>=target) outcome = 'preciso';
   else outcome = 'impreciso';
   let hailMaryDowngrade = false;
@@ -8853,19 +8931,21 @@ function usePassVeteranoReroll(){
   broadcastState();
 }
 
-function scatterFrom(r, c, steps){
+function scatterFrom(r, c, steps, pre){
   let curR = r, curC = c;
+  const rolls = [];
   for(let i=0;i<steps;i++){
-    const dirRoll = Math.floor(Math.random()*8)+1;
+    const dirRoll = (pre && pre[i]) ? pre[i] : Math.floor(Math.random()*8)+1;
+    rolls.push(dirRoll);
     const off = kickoffDirOffset(dirRoll);
     log('🎲 Desvío ' + (i+1) + '/' + steps + ': D8=' + dirRoll + '.');
     const nr = curR + off.dr, nc = curC + off.dc;
     if(nr<0 || nr>=ROWS || nc<0 || nc>=COLS){
-      return { outOfBounds:true, exitR:nr, exitC:nc, fromR:curR, fromC:curC };
+      return { outOfBounds:true, exitR:nr, exitC:nc, fromR:curR, fromC:curC, rolls };
     }
     curR = nr; curC = nc;
   }
-  return { outOfBounds:false, r:curR, c:curC };
+  return { outOfBounds:false, r:curR, c:curC, rolls };
 }
 
 let pendingPassTurnoverMode = null; // null | 'always' | 'ifNotTeam'
@@ -11115,9 +11195,9 @@ function rollInjury(){
 
 function applyInjuryOutcome(p, kind){
   if(!p) return;
-  if(kind==='aturdido' && (hasChain(p) || p.kickInjury)){ log('⚠️ ' + p.name + ': el resultado Aturdido se trata como Inconsciente.'); kind = 'ko'; }
+  if(kind==='aturdido' && ((hasChain(p) && !p.chainOut) || p.kickInjury)){ log('⚠️ ' + p.name + ': el resultado Aturdido se trata como Inconsciente.'); kind = 'ko'; }
   if(p.bloodBite){ if(kind==='injuredGrave' || kind==='dead'){ log('🧛 Mordisco: el resultado de Lesionado se trata como Magullado.'); kind = 'injured'; } p.bloodBite = false; }
-  p.kickInjury = false;
+  p.kickInjury = false; p.chainOut = false;
   if(kind==='aturdido'){
     if(crowdPushMode){
       p.condition='standing';
@@ -11337,7 +11417,7 @@ function beginTurn(team){
   handoffUsedByTeam[team] = false;
   despejeUsedByTeam[team] = false;
   bombUsedByTeam[team] = false;
-  players.forEach(x=>{ x.chaseUses = 0; x.despejeDeclared = false; x.miradaDeclared = false; x.squigRolled = false; x.squigMenu = false; x.bloodRolled = false; x.bloodFailed = false; x.bloodDone = false; x.bloodBitten = false; x.bloodTdAsked = false; x.bloodPending = null; });
+  players.forEach(x=>{ x.chaseUses = 0; x.despejeDeclared = false; x.miradaDeclared = false; x.luchadorAct = false; x.ferResume = null; x.squigRolled = false; x.squigMenu = false; x.bloodRolled = false; x.bloodFailed = false; x.bloodDone = false; x.bloodBitten = false; x.bloodTdAsked = false; x.bloodPending = null; });
   foulUsedByTeam[team] = false;
   passUsedByTeam[team] = false;
   throwUsedByTeam[team] = false;
@@ -12239,7 +12319,7 @@ try{ applyBoardView(); setSwitch('wfSw', weatherFieldAuto); updateTackleZonesBut
     ids.forEach(id=>{ const el = document.getElementById(id); if(el){ upd(el); mo.observe(el, { childList:true, characterData:true, subtree:true }); } });
   }catch(e){}
 })();
-window.APP_JS_VERSION = 'A_V102'; // ← sube este número cada vez que edites app.js
+window.APP_JS_VERSION = 'A_V103'; // ← sube este número cada vez que edites app.js
 
 (function showVersionBadge(){
   const wVersion = document.documentElement.dataset.wVersion || 'W_?';

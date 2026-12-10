@@ -9422,15 +9422,8 @@ function captainInPlay(team){
   const out = ['ko','injured','injuredGrave','dead','expelled'];
   return players.find(p=>p.team===team && isCaptain(p) && p.onPitch && !out.includes(p.condition)) || null;
 }
-// CAP: PROFESIONAL — con el Capitán en el campo, al usar una reroll de equipo se tira 1D6: con un 6 la reroll NO se gasta.
-function captainSavesReroll(team){
-  const cap = captainInPlay(team);
-  if(!cap) return false;
-  const r = rollDieN(6);
-  if(r===6){ log('⭐ Capitán ' + cap.name + ' (' + teamName(team) + '): D6=6 — ¡la reroll NO se gasta!'); return true; }
-  log('⭐ Capitán ' + cap.name + ' (' + teamName(team) + '): D6=' + r + ' — la reroll se gasta con normalidad.');
-  return false;
-}
+// FAQ nov-2026: el Capitán ya no tiene tirada especial de reroll; solo gana la habilidad Profesional (hasProfesional reconoce 'CAP: PROFESIONAL').
+function captainSavesReroll(team){ return false; }
 const BALL_IMG_SRC = 'icons/spiked_ball_1.png';
 function ballImgHtml(cls){
   return '<img class="ball-ico' + (cls ? ' ' + cls : '') + '" src="' + BALL_IMG_SRC + '" alt="Balón" onerror="this.outerHTML=\'🏈\'">';
@@ -11194,6 +11187,9 @@ function rollInjury(){
 }
 
 function applyInjuryOutcome(p, kind){
+  if(kind==='dead' && isCaptain(p)){
+    setTimeout(()=>showInfoModal('⭐ Capitán retirado', p.name + ' (' + teamName(p.team) + ') era el Capitán y ha sido retirado de la plantilla. Avisad al admin de la liga: se podrá designar un nuevo Capitán en la Secuencia anterior al partido del siguiente partido de liga.'), 600);
+  }
   if(!p) return;
   if(kind==='aturdido' && ((hasChain(p) && !p.chainOut) || p.kickInjury)){ log('⚠️ ' + p.name + ': el resultado Aturdido se trata como Inconsciente.'); kind = 'ko'; }
   if(p.bloodBite){ if(kind==='injuredGrave' || kind==='dead'){ log('🧛 Mordisco: el resultado de Lesionado se trata como Magullado.'); kind = 'injured'; } p.bloodBite = false; }
@@ -12319,7 +12315,7 @@ try{ applyBoardView(); setSwitch('wfSw', weatherFieldAuto); updateTackleZonesBut
     ids.forEach(id=>{ const el = document.getElementById(id); if(el){ upd(el); mo.observe(el, { childList:true, characterData:true, subtree:true }); } });
   }catch(e){}
 })();
-window.APP_JS_VERSION = 'A_V104'; // ← sube este número cada vez que edites app.js
+window.APP_JS_VERSION = 'A_V105'; // ← sube este número cada vez que edites app.js
 
 (function showVersionBadge(){
   const wVersion = document.documentElement.dataset.wVersion || 'W_?';

@@ -2090,7 +2090,7 @@ const INC_ITEMS = [
   { key:'cheerleaders', name:'Animadoras temporales',            max:2, cost:15000,  icon:'animadora.png' },
   { key:'assistants',   name:'Ayudantes a tiempo parcial',       max:2, cost:15000,  icon:'ayudante_entrenador.png' },
   { key:'keg',          name:'Barriles de cerveza Estrella Blitzer', max:2, cost:50000, icon:'barril.png' },
-  { key:'prayers',      name:'Plegarias a Nuffle',               max:3, cost:25000, icon:'nuffle.png' },
+  { key:'prayers',      name:'Plegarias a Nuffle',               max:2, cost:5000, icon:'nuffle.png' },
   { key:'rerolls',      name:'Entrenamientos adicionales',       max:6, cost:125000, icon:'reroll.png' },
   { key:'bribes',       name:'Sobornos',                         max:2, cost:100000, discount:{ rule:'corrupt', cost:50000 }, icon:'soborno.png' },
   { key:'apothecary',   name:'Apotecario errante',               max:1, cost:100000, need:'apoth',   needTxt:'solo equipos que puedan contratar Apotecario', icon:'apotecario.png' },
@@ -12319,7 +12319,7 @@ try{ applyBoardView(); setSwitch('wfSw', weatherFieldAuto); updateTackleZonesBut
     ids.forEach(id=>{ const el = document.getElementById(id); if(el){ upd(el); mo.observe(el, { childList:true, characterData:true, subtree:true }); } });
   }catch(e){}
 })();
-window.APP_JS_VERSION = 'A_V103'; // ← sube este número cada vez que edites app.js
+window.APP_JS_VERSION = 'A_V104'; // ← sube este número cada vez que edites app.js
 
 (function showVersionBadge(){
   const wVersion = document.documentElement.dataset.wVersion || 'W_?';

@@ -49,10 +49,10 @@
       "av": "10+",
       "skills": [
         "Cabeza Dura",
-        "Golper Mortífero",
         "Provocar",
         "Tembloroso",
         "CAP: PROFESIONAL",
+        "Golpe mortífero",
         "Defensor - Orc",
         "Odio (Orc)"
       ]
@@ -68,9 +68,9 @@
       "av": "10+",
       "skills": [
         "Cabeza Dura",
-        "Golper Mortífero",
         "Provocar",
         "Tembloroso",
+        "Golpe mortífero",
         "Defensor - Orc"
       ]
     },
@@ -111,7 +111,7 @@
       "ma": 6,
       "st": 2,
       "ag": "3+",
-      "pa": "3+",
+      "pa": "4+",
       "av": "8+",
       "skills": [
         "Esquivar",

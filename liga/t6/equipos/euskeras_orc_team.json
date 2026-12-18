@@ -9,9 +9,9 @@
   "staff": {
     "rerolls": {
       "clave": "reroll",
-      "count": 0,
+      "count": 1,
       "pricePerUnit": 100000,
-      "total": 0
+      "total": 100000
     },
     "fans": {
       "clave": "fans",

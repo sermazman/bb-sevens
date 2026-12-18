@@ -38,7 +38,8 @@
       "av": "8+",
       "skills": [
         "Dejada",
-        "Elf - Linea"
+        "Elf - Linea",
+        "Echarse a un lado"
       ]
     },
     {
@@ -198,7 +199,17 @@
         "progression": {
           "sppTotal": 0,
           "sppUnspent": 0,
-          "improvements": []
+          "improvements": [
+            {
+              "matchId": "T6-J04",
+              "order": 1,
+              "category": "primary",
+              "selection": "chosen",
+              "skill": "Echarse a un lado",
+              "sppCost": 0,
+              "valueExtra": 10000
+            }
+          ]
         },
         "statistics": {
           "sprints": 0,
@@ -218,8 +229,8 @@
         "num": 3,
         "price": 75000,
         "progression": {
-          "sppTotal": 0,
-          "sppUnspent": 0,
+          "sppTotal": 4,
+          "sppUnspent": 4,
           "improvements": []
         },
         "statistics": {
@@ -231,7 +242,7 @@
           "lightInjuries": 0,
           "seriousInjuries": 0,
           "deaths": 0,
-          "mvp": 0
+          "mvp": 1
         },
         "injuries": [
           {
@@ -268,14 +279,14 @@
         "num": 5,
         "price": 115000,
         "progression": {
-          "sppTotal": 3,
-          "sppUnspent": 3,
+          "sppTotal": 6,
+          "sppUnspent": 6,
           "improvements": []
         },
         "statistics": {
           "sprints": 0,
           "passes": 0,
-          "touchdowns": 1,
+          "touchdowns": 2,
           "deflections": 0,
           "interceptions": 0,
           "lightInjuries": 0,
@@ -319,8 +330,8 @@
         "num": 7,
         "price": 65000,
         "progression": {
-          "sppTotal": 0,
-          "sppUnspent": 0,
+          "sppTotal": 5,
+          "sppUnspent": 5,
           "improvements": [
             {
               "matchId": "T6-J03",
@@ -336,11 +347,11 @@
         "statistics": {
           "sprints": 0,
           "passes": 0,
-          "touchdowns": 0,
+          "touchdowns": 1,
           "deflections": 0,
           "interceptions": 0,
           "lightInjuries": 0,
-          "seriousInjuries": 0,
+          "seriousInjuries": 1,
           "deaths": 0,
           "mvp": 0
         },
@@ -669,6 +680,113 @@
         ],
         "notes": "",
         "registeredAt": "2026-12-02T14:03:35.970Z"
+      },
+      {
+        "id": "T6-J04",
+        "round": 4,
+        "homeAway": "home",
+        "opponent": {
+          "teamId": "doble_calavera",
+          "teamName": "DOBLE CALAVERA",
+          "race": "Underworld Denizens"
+        },
+        "result": {
+          "teamScore": 2,
+          "opponentScore": 1,
+          "outcome": "win"
+        },
+        "statistics": {
+          "lightInjuriesFor": 0,
+          "lightInjuriesAgainst": 0,
+          "seriousInjuriesFor": 1,
+          "seriousInjuriesAgainst": 0,
+          "deathsFor": 0,
+          "deathsAgainst": 0,
+          "sentOffFor": 0,
+          "sentOffAgainst": 0,
+          "skullsFor": 0,
+          "skullsAgainst": 0,
+          "onesFor": 0,
+          "onesAgainst": 1
+        },
+        "dedicatedFansGained": 1,
+        "treasurySpent": 0,
+        "earnings": 65000,
+        "leaguePoints": 0,
+        "playerEvents": [
+          {
+            "num": 2,
+            "name": "DORO ELFORO",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 0,
+            "improvements": [
+              {
+                "order": 1,
+                "category": "primary",
+                "selection": "chosen",
+                "skill": "Echarse a un lado",
+                "sppCost": 0,
+                "valueExtra": 10000
+              }
+            ]
+          },
+          {
+            "num": 3,
+            "name": "ELARION GOLDENHOOK",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 1,
+            "injurySuffered": "none",
+            "sppEarned": 4
+          },
+          {
+            "num": 5,
+            "name": "THERION POWERFISTS",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 1,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 3
+          },
+          {
+            "num": 7,
+            "name": "ELFORCE ONECHEESE",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 1,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 1,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 5
+          }
+        ],
+        "notes": "",
+        "registeredAt": "2026-12-18T16:32:24.441Z"
       }
     ],
     "retiredPlayers": [

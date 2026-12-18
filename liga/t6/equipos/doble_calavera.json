@@ -104,7 +104,8 @@
         "Humanoide bala",
         "Escurridizo",
         "Goblin - Linea",
-        "Dos cabezas"
+        "Dos cabezas",
+        "Odio (Elf)"
       ]
     },
     {
@@ -120,7 +121,8 @@
         "Esquivar",
         "Humanoide bala",
         "Escurridizo",
-        "Goblin - Linea"
+        "Goblin - Linea",
+        "Boca monstruosa"
       ]
     },
     {
@@ -300,20 +302,20 @@
         "num": 3,
         "price": 85000,
         "progression": {
-          "sppTotal": 8,
-          "sppUnspent": 8,
+          "sppTotal": 15,
+          "sppUnspent": 15,
           "improvements": []
         },
         "statistics": {
           "sprints": 0,
           "passes": 0,
-          "touchdowns": 2,
+          "touchdowns": 3,
           "deflections": 0,
           "interceptions": 0,
           "lightInjuries": 0,
           "seriousInjuries": 1,
           "deaths": 0,
-          "mvp": 0
+          "mvp": 1
         },
         "injuries": [],
         "status": "active"
@@ -347,8 +349,15 @@
           "deaths": 0,
           "mvp": 0
         },
-        "injuries": [],
-        "status": "active"
+        "injuries": [
+          {
+            "type": "seriousInjury",
+            "matchId": "T6-J04",
+            "missNextGame": true,
+            "hatred": "Elf"
+          }
+        ],
+        "status": "missNextGame"
       },
       {
         "num": 5,
@@ -356,7 +365,17 @@
         "progression": {
           "sppTotal": 0,
           "sppUnspent": 0,
-          "improvements": []
+          "improvements": [
+            {
+              "matchId": "T6-J04",
+              "order": 1,
+              "category": "primary",
+              "selection": "chosen",
+              "skill": "Boca monstruosa",
+              "sppCost": 0,
+              "valueExtra": 10000
+            }
+          ]
         },
         "statistics": {
           "sprints": 0,
@@ -751,6 +770,99 @@
         ],
         "notes": "",
         "registeredAt": "2026-12-09T13:36:47.459Z"
+      },
+      {
+        "id": "T6-J04",
+        "round": 4,
+        "homeAway": "away",
+        "opponent": {
+          "teamId": "marienburg_ravens",
+          "teamName": "MARIENBURG RAVENS",
+          "race": "Elven Union"
+        },
+        "result": {
+          "teamScore": 1,
+          "opponentScore": 2,
+          "outcome": "loss"
+        },
+        "statistics": {
+          "lightInjuriesFor": 0,
+          "lightInjuriesAgainst": 0,
+          "seriousInjuriesFor": 0,
+          "seriousInjuriesAgainst": 1,
+          "deathsFor": 0,
+          "deathsAgainst": 0,
+          "sentOffFor": 0,
+          "sentOffAgainst": 0,
+          "skullsFor": 0,
+          "skullsAgainst": 0,
+          "onesFor": 1,
+          "onesAgainst": 0
+        },
+        "dedicatedFansGained": -1,
+        "treasurySpent": 0,
+        "earnings": 55000,
+        "leaguePoints": 0,
+        "playerEvents": [
+          {
+            "num": 3,
+            "name": "RAKAROT",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 1,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 1,
+            "injurySuffered": "none",
+            "sppEarned": 7
+          },
+          {
+            "num": 4,
+            "name": "EL BATU",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "seriousInjury",
+            "hatred": "Elf",
+            "sppEarned": 0
+          },
+          {
+            "num": 5,
+            "name": "JOHN COBRA",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 0,
+            "improvements": [
+              {
+                "order": 1,
+                "category": "primary",
+                "selection": "chosen",
+                "skill": "Boca monstruosa",
+                "sppCost": 0,
+                "valueExtra": 10000
+              }
+            ]
+          }
+        ],
+        "notes": "",
+        "registeredAt": "2026-12-18T16:32:24.441Z"
       }
     ],
     "retiredPlayers": [],

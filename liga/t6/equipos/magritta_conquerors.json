@@ -175,7 +175,8 @@
       "pa": "4+",
       "av": "9+",
       "skills": [
-        "Human - Linea"
+        "Human - Linea",
+        "Agallas"
       ]
     }
   ],
@@ -360,6 +361,13 @@
               "sppCost": 0,
               "valueExtra": 10000
             }
+          ],
+          "draftPayments": [
+            {
+              "matchId": "T6-J04",
+              "paid": 60000,
+              "valueExtra": 15000
+            }
           ]
         },
         "statistics": {
@@ -380,8 +388,8 @@
         "num": 7,
         "price": 50000,
         "progression": {
-          "sppTotal": 3,
-          "sppUnspent": 3,
+          "sppTotal": 7,
+          "sppUnspent": 7,
           "improvements": [
             {
               "matchId": "T6-J01",
@@ -403,7 +411,7 @@
           "lightInjuries": 0,
           "seriousInjuries": 0,
           "deaths": 0,
-          "mvp": 0
+          "mvp": 1
         },
         "injuries": [],
         "status": "active"
@@ -441,11 +449,11 @@
           {
             "type": "seriousInjury",
             "matchId": "T6-J03",
-            "missNextGame": true,
+            "missNextGame": false,
             "hatred": "Skaven"
           }
         ],
-        "status": "missNextGame"
+        "status": "active"
       },
       {
         "num": 9,
@@ -453,7 +461,17 @@
         "progression": {
           "sppTotal": 0,
           "sppUnspent": 0,
-          "improvements": []
+          "improvements": [
+            {
+              "matchId": "T6-J04",
+              "order": 1,
+              "category": "primary",
+              "selection": "chosen",
+              "skill": "Agallas",
+              "sppCost": 0,
+              "valueExtra": 10000
+            }
+          ]
         },
         "statistics": {
           "sprints": 0,
@@ -809,6 +827,100 @@
         ],
         "notes": "",
         "registeredAt": "2026-12-09T13:36:47.459Z"
+      },
+      {
+        "id": "T6-J04",
+        "round": 4,
+        "homeAway": "away",
+        "opponent": {
+          "teamId": "cometuetanos",
+          "teamName": "COMETUETANOS",
+          "race": "Orcs"
+        },
+        "result": {
+          "teamScore": 0,
+          "opponentScore": 1,
+          "outcome": "loss"
+        },
+        "statistics": {
+          "lightInjuriesFor": 0,
+          "lightInjuriesAgainst": 0,
+          "seriousInjuriesFor": 0,
+          "seriousInjuriesAgainst": 0,
+          "deathsFor": 0,
+          "deathsAgainst": 0,
+          "sentOffFor": 0,
+          "sentOffAgainst": 0,
+          "skullsFor": 0,
+          "skullsAgainst": 1,
+          "onesFor": 1,
+          "onesAgainst": 0
+        },
+        "dedicatedFansGained": 0,
+        "treasurySpent": 0,
+        "earnings": 50000,
+        "leaguePoints": 0,
+        "playerEvents": [
+          {
+            "num": 6,
+            "name": "EL BURLADOR DE MYRMIDIA",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 0,
+            "draft": "paidValue",
+            "valuePaid": 60000
+          },
+          {
+            "num": 7,
+            "name": "ISABELLA DE LA ARBOLEDA",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 1,
+            "injurySuffered": "none",
+            "sppEarned": 4
+          },
+          {
+            "num": 9,
+            "name": "MIRIANA DE ESTALIA",
+            "sprints": 0,
+            "passes": 0,
+            "touchdowns": 0,
+            "deflections": 0,
+            "interceptions": 0,
+            "lightInjuries": 0,
+            "seriousInjuries": 0,
+            "deaths": 0,
+            "mvp": 0,
+            "injurySuffered": "none",
+            "sppEarned": 0,
+            "improvements": [
+              {
+                "order": 1,
+                "category": "primary",
+                "selection": "chosen",
+                "skill": "Agallas",
+                "sppCost": 0,
+                "valueExtra": 10000
+              }
+            ]
+          }
+        ],
+        "notes": "",
+        "registeredAt": "2026-12-23T14:17:01.408Z"
       }
     ],
     "retiredPlayers": [
